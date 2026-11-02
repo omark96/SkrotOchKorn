@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="1.Domain/1. Domain.csproj" />
+  <Project Path="2. Application/2. Application.csproj" Id="03be0bd1-588f-40ff-8cd5-c7a854fd8d72" />
+  <Project Path="3. Infrastructure/3. Infrastructure.csproj" Id="e99d1f99-ab07-4c70-a81d-15cd1dab88e8" />
+  <Project Path="SkrotOchKorn/SkrotOchKorn.csproj" />
+</Solution>
