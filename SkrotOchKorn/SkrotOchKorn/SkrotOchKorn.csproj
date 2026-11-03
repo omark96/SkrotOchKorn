@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
@@ -21,7 +21,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\1.Domain\1.Domain.csproj" />
+    <ProjectReference Include="..\1.Domain\1. Domain.csproj" />
     <ProjectReference Include="..\2. Application\2. Application.csproj" />
     <ProjectReference Include="..\3. Infrastructure\3. Infrastructure.csproj" />
   </ItemGroup>
