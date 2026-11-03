@@ -1,8 +1,9 @@
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
-using _1.Domain.Entities;
+using Domain.Entities;
+using System.Data;
 
-namespace _3._Infrastructure.Data
+namespace Infrastructure.Data
 {
     public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : IdentityDbContext<ApplicationUser>(options)
     {
@@ -14,6 +15,12 @@ namespace _3._Infrastructure.Data
         public DbSet<Customer> Customers { get; set; }
         public DbSet<Invoice> Invoices { get; set; }
 
-        // Här ska on ModelCreating metoden finnas med rätt OnDelete.
+        protected override void OnModelCreating(ModelBuilder builder)
+        {
+            base.OnModelCreating(builder);
+
+            builder.Entity<Machine>().Property(m => m.PricePerHour).HasColumnType(SqlDbType.Money.ToString());
+            builder.Entity<Booking>().Property(b => b.BookedPricePerHour).HasColumnType(SqlDbType.Money.ToString());
+        }
     }
 }

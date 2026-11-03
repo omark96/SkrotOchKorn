@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace _1.Domain.Entities
+namespace Domain.Entities
 {
     public class Employee
     {

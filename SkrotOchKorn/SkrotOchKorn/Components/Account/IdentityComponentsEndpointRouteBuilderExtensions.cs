@@ -1,4 +1,4 @@
-using _3._Infrastructure.Data;
+using Infrastructure.Data;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Components.Authorization;
@@ -11,7 +11,7 @@ using SkrotOchKorn.Components.Account.Pages.Manage;
 using System.Security.Claims;
 using System.Text.Json;
 
-namespace Microsoft.AspNetCore.Routing
+namespace SkrotOchKorn.Components.Account
 {
     internal static class IdentityComponentsEndpointRouteBuilderExtensions
     {
