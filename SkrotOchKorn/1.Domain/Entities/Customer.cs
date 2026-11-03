@@ -13,7 +13,8 @@ namespace Domain.Entities
         public string Email { get; set; } = "";
         public string CustomerNumber { get; set; } = "";
 
+        public string UserId { get; set; }
+
         public List<Booking> Bookings { get; set; } = new List<Booking>();
-        public List<Invoice> Invoices { get; set; } = new List<Invoice>();
     }
 }

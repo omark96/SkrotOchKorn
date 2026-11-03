@@ -14,6 +14,9 @@ namespace Domain.Entities
         public DateTime EmploymentDate { get; set; }
         public string EmployeeNumber { get; set; } = "";
 
+        public string UserId { get; set; }
+
+
         public int TitleId { get; set; }
         public Title Title { get; set; }
 
