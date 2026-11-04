@@ -1,9 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Domain.Interfaces;
+﻿namespace Domain.Interfaces;
 
 public interface IEmployeeRepository
 {
+    Task<bool> EmployeeNumberExists(string employeeNumber);
 }

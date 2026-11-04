@@ -1,6 +1,6 @@
+using Domain.Entities;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
-using Domain.Entities;
 using System.Data;
 
 namespace Infrastructure.Data

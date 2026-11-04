@@ -6,4 +6,5 @@ namespace Domain.Interfaces;
 
 public interface IEmployeeService
 {
+    Task<string> NewEmployeeNumber();
 }
