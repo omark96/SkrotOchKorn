@@ -1,9 +1,15 @@
-﻿using Domain.Interfaces;
+﻿using Domain.Entities;
+using Domain.Interfaces;
 
 namespace Application.Services;
 
 public class EmployeeService(IEmployeeRepository employeeRepository) : IEmployeeService
 {
+    public async Task<List<Employee>> GetAllWithTitleAsync(string title)
+    {
+        return await employeeRepository.GetAllWithTitleAsync(title);
+    }
+
     public async Task<string> NewEmployeeNumber()
     {
         bool created = false;

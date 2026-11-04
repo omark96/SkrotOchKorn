@@ -6,4 +6,5 @@ namespace Domain.Interfaces;
 
 public interface ICustomerRepository
 {
+    Task<bool> CustomerNumberExists(string customerNumber);
 }

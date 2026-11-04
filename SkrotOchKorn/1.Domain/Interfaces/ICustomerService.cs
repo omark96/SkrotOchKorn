@@ -6,4 +6,5 @@ namespace Domain.Interfaces;
 
 public interface ICustomerService
 {
+    Task<string> NewCustomerNumber();
 }

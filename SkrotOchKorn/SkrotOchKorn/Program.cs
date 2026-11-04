@@ -23,10 +23,12 @@ namespace SkrotOchKorn
             builder.Services.AddScoped<IEmployeeRepository, EmployeeRepository>();
             builder.Services.AddScoped<IEmploymentTypeRepository, EmploymentTypeRepository>();
             builder.Services.AddScoped<ITitleRepository, TitleRepository>();
+            builder.Services.AddScoped<ICustomerRepository, CustomerRepository>();
 
             builder.Services.AddScoped<IEmployeeService, EmployeeService>();
             builder.Services.AddScoped<IEmploymentTypeService, EmploymentTypeService>();
             builder.Services.AddScoped<ITitleService, TitleService>();
+            builder.Services.AddScoped<ICustomerService, CustomerService>();
 
 
             builder.Services.AddCascadingAuthenticationState();

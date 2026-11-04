@@ -1,4 +1,5 @@
-﻿using Bogus;
+﻿using Application.Services;
+using Bogus;
 using Bogus.Extensions.Sweden;
 using Domain.Entities;
 using Domain.Interfaces;
@@ -11,6 +12,7 @@ public class DatabaseSeeder
 {
     private ApplicationDbContext context;
     private IEmployeeService employeeService;
+    private ICustomerService customerService;
     private IEmploymentTypeService employmentTypeService;
     private ITitleService titleService;
 
@@ -20,6 +22,7 @@ public class DatabaseSeeder
         employmentTypeService = serviceProvider.GetRequiredService<IEmploymentTypeService>();
         titleService = serviceProvider.GetRequiredService<ITitleService>();
         employeeService = serviceProvider.GetRequiredService<IEmployeeService>();
+        customerService = serviceProvider.GetRequiredService<ICustomerService>();
     }
 
     public async Task Seed()
@@ -43,7 +46,7 @@ public class DatabaseSeeder
 
         if (!context.Employees.Any())
         {
-            int employeeCount = 20;
+            int employeeCount = 100;
             List<string> employeeNumbers = [];
             for (int i = 0; i < employeeCount; i++)
             {
@@ -52,10 +55,37 @@ public class DatabaseSeeder
             }
             List<Title> titles = await titleService.GetAllAsync();
             List<EmploymentType> employmentTypes = await employmentTypeService.GetAllAsync();
-            var employees = await GenerateEmployeesAsync(20, titles, employmentTypes, employeeNumbers);
+            var employees = await GenerateEmployeesAsync(employeeCount, titles, employmentTypes, employeeNumbers);
             await context.Employees.AddRangeAsync(employees);
             await context.SaveChangesAsync();
         }
+
+        if (!context.Customers.Any())
+        {
+            int customersCount = 100;
+            List<string> customerNumbers = [];
+            for(int i = 0; i < customersCount; i++)
+            {
+                var customerNumber = await customerService.NewCustomerNumber();
+                customerNumbers.Add(customerNumber);
+            }
+            var customers = GenerateCustomers(customersCount, customerNumbers);
+            await context.Customers.AddRangeAsync(customers);
+            await context.SaveChangesAsync();
+
+        }
+
+
+        if (!context.Machines.Any())
+        {
+            List<Employee> employees = await employeeService.GetAllWithTitleAsync("Machine Operator");
+            var machines = GenerateMachines(employees);
+            await context.Machines.AddRangeAsync(machines);
+            await context.SaveChangesAsync();
+        }
+
+       
+
     }
 
     public List<Title> GenerateTitles()
@@ -111,14 +141,42 @@ public class DatabaseSeeder
         return employees;
     }
 
-    public async Task<List<Machine>> GenerateMachines(int amount)
+    public List<Customer> GenerateCustomers(int amount, List<string> customerNumbers)
     {
+        int customerId = 0;
+
+        var customerGenerator = new Faker<Customer>()
+            .RuleFor(c => c.Name, f => f.Name.FullName())
+            .RuleFor(c => c.Address, f => f.Address.StreetAddress())
+            .RuleFor(c => c.PhoneNumber, f => f.Phone.PhoneNumber())
+            .RuleFor(c => c.Email, f => f.Internet.Email())
+            .RuleFor(c => c.CustomerNumber, f => customerNumbers[customerId++])
+            .RuleFor(c => c.UserId, f => customerId.ToString());
+
+        List<Customer> customers = customerGenerator.Generate(amount);
+
+        return customers;
+
+    }
+
+    public List<Machine> GenerateMachines(List<Employee> employees)
+    {
+
+        List<string> machineNames = ["Forklift", "Bulldozer", "Excavator"];
+
+
         List<Machine> machines = [];
-        for (int i = 0; i < amount; i++)
+
+        for (int i = 0; i < employees.Count; i++)
         {
+
+            int machineNumber = Random.Shared.Next(machineNames.Count);
+            
             Machine machine = new()
             {
-
+                Name = machineNames[machineNumber],
+                PricePerHour = Random.Shared.Next(1000, 2000),
+                Employee = employees[i]
             };
             machines.Add(machine);
         }
