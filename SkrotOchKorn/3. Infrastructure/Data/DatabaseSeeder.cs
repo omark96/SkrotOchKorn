@@ -3,6 +3,7 @@ using Bogus;
 using Bogus.Extensions.Sweden;
 using Domain.Entities;
 using Domain.Interfaces;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -13,6 +14,7 @@ public class DatabaseSeeder
     private ApplicationDbContext context;
     private IEmployeeService employeeService;
     private ICustomerService customerService;
+    private RoleManager<IdentityRole> roleManager;
     private IEmploymentTypeService employmentTypeService;
     private ITitleService titleService;
 
@@ -23,12 +25,15 @@ public class DatabaseSeeder
         titleService = serviceProvider.GetRequiredService<ITitleService>();
         employeeService = serviceProvider.GetRequiredService<IEmployeeService>();
         customerService = serviceProvider.GetRequiredService<ICustomerService>();
+        roleManager = serviceProvider.GetRequiredService<RoleManager<IdentityRole>>();
     }
 
     public async Task Seed()
     {
 
         context.Database.Migrate();
+
+        await GenerateRolesAsync();
 
         if (!context.Titles.Any())
         {
@@ -86,6 +91,22 @@ public class DatabaseSeeder
 
        
 
+    }
+
+    public async Task GenerateRolesAsync()
+    {
+        if (!await roleManager.RoleExistsAsync("Admin"))
+        {
+            await roleManager.CreateAsync(new IdentityRole("Admin"));
+        }
+        if (!await roleManager.RoleExistsAsync("Customer"))
+        {
+            await roleManager.CreateAsync(new IdentityRole("Customer"));
+        }
+        if (!await roleManager.RoleExistsAsync("Employee"))
+        {
+            await roleManager.CreateAsync(new IdentityRole("Employee"));
+        }
     }
 
     public List<Title> GenerateTitles()
