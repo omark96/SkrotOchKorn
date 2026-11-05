@@ -1,4 +1,5 @@
-﻿using Application.Services;
+﻿using System.Data;
+using Application.Services;
 using Bogus;
 using Bogus.Extensions.Sweden;
 using Domain.Entities;
@@ -15,6 +16,7 @@ public class DatabaseSeeder
     private IEmployeeService employeeService;
     private ICustomerService customerService;
     private RoleManager<IdentityRole> roleManager;
+    private UserManager<ApplicationUser> userManager;
     private IEmploymentTypeService employmentTypeService;
     private ITitleService titleService;
 
@@ -26,6 +28,7 @@ public class DatabaseSeeder
         employeeService = serviceProvider.GetRequiredService<IEmployeeService>();
         customerService = serviceProvider.GetRequiredService<ICustomerService>();
         roleManager = serviceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+        userManager = serviceProvider.GetRequiredService<UserManager<ApplicationUser>>();
     }
 
     public async Task Seed()
@@ -34,6 +37,8 @@ public class DatabaseSeeder
         context.Database.Migrate();
 
         await GenerateRolesAsync();
+
+
 
         if (!context.Titles.Any())
         {
@@ -51,33 +56,34 @@ public class DatabaseSeeder
 
         if (!context.Employees.Any())
         {
-            int employeeCount = 100;
+            List<ApplicationUser> users = await GenerateUsersAsync(30, "Employee");
+            
             List<string> employeeNumbers = [];
-            for (int i = 0; i < employeeCount; i++)
+            for (int i = 0; i < users.Count; i++)
             {
                 var employeeNumber = await employeeService.NewEmployeeNumber();
                 employeeNumbers.Add(employeeNumber);
             }
             List<Title> titles = await titleService.GetAllAsync();
             List<EmploymentType> employmentTypes = await employmentTypeService.GetAllAsync();
-            var employees = await GenerateEmployeesAsync(employeeCount, titles, employmentTypes, employeeNumbers);
+            var employees = await GenerateEmployeesAsync(users, titles, employmentTypes, employeeNumbers);
             await context.Employees.AddRangeAsync(employees);
             await context.SaveChangesAsync();
         }
 
         if (!context.Customers.Any())
         {
-            int customersCount = 100;
+            List<ApplicationUser> users = await GenerateUsersAsync(70, "Customer");
+
             List<string> customerNumbers = [];
-            for(int i = 0; i < customersCount; i++)
+            for(int i = 0; i < users.Count; i++)
             {
                 var customerNumber = await customerService.NewCustomerNumber();
                 customerNumbers.Add(customerNumber);
             }
-            var customers = GenerateCustomers(customersCount, customerNumbers);
+            var customers = GenerateCustomers(users, customerNumbers);
             await context.Customers.AddRangeAsync(customers);
             await context.SaveChangesAsync();
-
         }
 
 
@@ -107,6 +113,24 @@ public class DatabaseSeeder
         {
             await roleManager.CreateAsync(new IdentityRole("Employee"));
         }
+    }
+
+    public async Task<List<ApplicationUser>> GenerateUsersAsync(int amount, string role)
+    {
+        var userGenerator = new Faker<ApplicationUser>()
+            .RuleFor(u => u.Email, f => f.Internet.Email())
+            .RuleFor(u => u.UserName, (f, u) => u.Email)
+            .RuleFor(u => u.EmailConfirmed, f => true);
+
+        var users = userGenerator.Generate(amount);
+
+        foreach (var user in users)
+        {
+            await userManager.CreateAsync(user, "Test123!");
+            await userManager.AddToRoleAsync(user, role);
+        }
+
+        return users;
     }
 
     public List<Title> GenerateTitles()
@@ -142,27 +166,27 @@ public class DatabaseSeeder
         return employmentTypes;
     }
 
-    public async Task<List<Employee>> GenerateEmployeesAsync(int amount, List<Title> titles, List<EmploymentType> employmentTypes, List<string> employeeNumbers)
+    public async Task<List<Employee>> GenerateEmployeesAsync(List<ApplicationUser> users, List<Title> titles, List<EmploymentType> employmentTypes, List<string> employeeNumbers)
     {
         int employeeId = 0;
 
         var employeeGenerator = new Faker<Employee>()
             .RuleFor(e => e.Name, f => f.Name.FullName())
             .RuleFor(e => e.SSN, f => f.Person.Personnummer())
-            .RuleFor(e => e.Email, f => f.Internet.Email())
             .RuleFor(e => e.PhoneNumber, f => f.Phone.PhoneNumber())
             .RuleFor(e => e.EmploymentDate, f => f.Date.Past(5))
+            .RuleFor(e => e.Email, f => users[employeeId].Email)
+            .RuleFor(e => e.UserId, f => users[employeeId].Id)
             .RuleFor(e => e.EmployeeNumber, f => employeeNumbers[employeeId++])
-            .RuleFor(e => e.UserId, f => employeeId.ToString())
             .RuleFor(e => e.Title, f => f.PickRandom(titles))
             .RuleFor(e => e.EmploymentType, f => f.PickRandom(employmentTypes));
 
-        List<Employee> employees = employeeGenerator.Generate(amount);
+        List<Employee> employees = employeeGenerator.Generate(users.Count);
 
         return employees;
     }
 
-    public List<Customer> GenerateCustomers(int amount, List<string> customerNumbers)
+    public List<Customer> GenerateCustomers(List<ApplicationUser> users, List<string> customerNumbers)
     {
         int customerId = 0;
 
@@ -170,14 +194,13 @@ public class DatabaseSeeder
             .RuleFor(c => c.Name, f => f.Name.FullName())
             .RuleFor(c => c.Address, f => f.Address.StreetAddress())
             .RuleFor(c => c.PhoneNumber, f => f.Phone.PhoneNumber())
-            .RuleFor(c => c.Email, f => f.Internet.Email())
-            .RuleFor(c => c.CustomerNumber, f => customerNumbers[customerId++])
-            .RuleFor(c => c.UserId, f => customerId.ToString());
+            .RuleFor(c => c.Email, f => users[customerId].Email)
+            .RuleFor(c => c.UserId, f => users[customerId].Id)
+            .RuleFor(c => c.CustomerNumber, f => customerNumbers[customerId++]);
 
-        List<Customer> customers = customerGenerator.Generate(amount);
+        List<Customer> customers = customerGenerator.Generate(users.Count);
 
         return customers;
-
     }
 
     public List<Machine> GenerateMachines(List<Employee> employees)
