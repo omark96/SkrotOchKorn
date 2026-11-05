@@ -1,4 +1,7 @@
+using Application.Services;
+using Domain.Interfaces;
 using Infrastructure.Data;
+using Infrastructure.Repositories;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -9,13 +12,24 @@ namespace SkrotOchKorn
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
             // Add services to the container.
             builder.Services.AddRazorComponents()
                 .AddInteractiveServerComponents();
+
+            builder.Services.AddScoped<IEmployeeRepository, EmployeeRepository>();
+            builder.Services.AddScoped<IEmploymentTypeRepository, EmploymentTypeRepository>();
+            builder.Services.AddScoped<ITitleRepository, TitleRepository>();
+            builder.Services.AddScoped<ICustomerRepository, CustomerRepository>();
+
+            builder.Services.AddScoped<IEmployeeService, EmployeeService>();
+            builder.Services.AddScoped<IEmploymentTypeService, EmploymentTypeService>();
+            builder.Services.AddScoped<ITitleService, TitleService>();
+            builder.Services.AddScoped<ICustomerService, CustomerService>();
+
 
             builder.Services.AddCascadingAuthenticationState();
             builder.Services.AddScoped<IdentityRedirectManager>();
@@ -70,6 +84,14 @@ namespace SkrotOchKorn
             // Add additional endpoints required by the Identity /Account Razor components.
             app.MapAdditionalIdentityEndpoints();
 
+            using (var scope = app.Services.CreateScope())
+            {
+                var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+                DatabaseSeeder seeder = new(scope.ServiceProvider);
+
+                await seeder.Seed();
+            }
             app.Run();
         }
     }

@@ -7,4 +7,18 @@ namespace Application.Services;
 
 public class CustomerService(ICustomerRepository customerRepository) : ICustomerService
 {
+
+    public async Task<string> NewCustomerNumber()
+    {
+        bool created = false;
+        string customerNumber = "";
+        while (!created)
+        {
+            customerNumber = Random.Shared.Next(10000, 99999).ToString();
+            created = !(await customerRepository.CustomerNumberExists(customerNumber));
+
+        }
+        return customerNumber;
+    }
+
 }
