@@ -1,3 +1,11 @@
+:root{
+    --sk-primary-bg: #FFCD11;
+    --sk-primary-darker: #E1AF00;
+    --sk-secondary-bg: #4B913B;
+    --sk-danger-bg: #CA0000;
+    --sk-tertiary-bg: #606168;
+}
+
 h1:focus {
     outline: none;
 }
@@ -36,3 +44,19 @@ h1:focus {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
     text-align: start;
 }
+
+.nav-link.active{
+    border-bottom: 2px solid var(--sk-tertiary-bg);
+}
+
+.btn-primary{
+    background-color: var(--sk-primary-bg);
+    border: 2px solid var(--sk-primary-bg);
+    color: black;
+}
+
+    .btn-primary:hover {
+        background-color: var(--sk-primary-darker);
+        border: 2px solid var(--sk-primary-darker);
+        color: black;
+    }
