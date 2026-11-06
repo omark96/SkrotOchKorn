@@ -1,4 +1,5 @@
-﻿using Domain.Interfaces;
+﻿using Domain.Entities;
+using Domain.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -7,6 +8,10 @@ namespace Application.Services;
 
 public class CustomerService(ICustomerRepository customerRepository) : ICustomerService
 {
+    public async Task<List<Customer>> GetAllAsync()
+    {
+        return await customerRepository.GetAllAsync();
+    }
 
     public async Task<string> NewCustomerNumber()
     {

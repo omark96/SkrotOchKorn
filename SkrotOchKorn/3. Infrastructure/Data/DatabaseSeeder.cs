@@ -15,6 +15,9 @@ public class DatabaseSeeder
     private ApplicationDbContext context;
     private IEmployeeService employeeService;
     private ICustomerService customerService;
+    private IMachineService machineService;
+    private IBookingService bookingService;
+    private IInvoiceService invoiceService;
     private RoleManager<IdentityRole> roleManager;
     private UserManager<ApplicationUser> userManager;
     private IEmploymentTypeService employmentTypeService;
@@ -27,8 +30,12 @@ public class DatabaseSeeder
         titleService = serviceProvider.GetRequiredService<ITitleService>();
         employeeService = serviceProvider.GetRequiredService<IEmployeeService>();
         customerService = serviceProvider.GetRequiredService<ICustomerService>();
+        bookingService = serviceProvider.GetRequiredService<IBookingService>();
+        machineService = serviceProvider.GetRequiredService<IMachineService>();
+        invoiceService = serviceProvider.GetRequiredService<IInvoiceService>();
         roleManager = serviceProvider.GetRequiredService<RoleManager<IdentityRole>>();
         userManager = serviceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+
     }
 
     public async Task Seed()
@@ -37,7 +44,6 @@ public class DatabaseSeeder
         context.Database.Migrate();
 
         await GenerateRolesAsync();
-
 
 
         if (!context.Titles.Any())
@@ -95,8 +101,50 @@ public class DatabaseSeeder
             await context.SaveChangesAsync();
         }
 
-       
+        if (!context.Bookings.Any())
+        {
+            List<string> invoiceNumbers = [];
+            for (int i = 0; i < 30; i++)
+            {
+                var invoiceNumber = await invoiceService.NewInvoiceNumber();
 
+                invoiceNumbers.Add(invoiceNumber);
+            }
+
+            List<Customer> customers = await customerService.GetAllAsync();
+            List<Machine> machines = await machineService.GetAllAsync();
+
+            var bookings = GenerateBookings(machines, customers, invoiceNumbers);
+
+            await context.Bookings.AddRangeAsync(bookings);
+            await context.SaveChangesAsync();
+        }
+
+        string password = "Test123!";
+
+        await CreateTestUser("admin@example.com", "Admin", password);
+        await CreateTestUser("customer@example.com", "Customer", password);
+        await CreateTestUser("employee@example.com", "Employee", password);
+    }
+
+    public async Task CreateTestUser(string testEmail, string role, string password)
+    {
+
+            if(await userManager.FindByEmailAsync(testEmail) is null)
+            {
+                var testUser = new ApplicationUser
+                {
+                    UserName= testEmail,
+                    Email = testEmail,
+                    EmailConfirmed= true,
+                };
+
+                var result = await userManager.CreateAsync(testUser, password);
+                if (result.Succeeded)
+                {
+                    await userManager.AddToRoleAsync(testUser, role);
+                }
+            }
     }
 
     public async Task GenerateRolesAsync()
@@ -225,5 +273,34 @@ public class DatabaseSeeder
             machines.Add(machine);
         }
         return machines;
+    }
+
+    public List<Booking> GenerateBookings(List<Machine> machines, List<Customer> customers, List<string> invoiceNumbers)
+    {
+        int randomStartHour = Random.Shared.Next(8, 15);
+        int randomEndHour = Random.Shared.Next(randomStartHour, 16);
+
+        int invoiceIndex = 0;
+
+        var bookingGenerator = new Faker<Booking>()
+            .RuleFor(b => b.StartTime, f => new DateTime(2026, 11, f.Random.Number(1, 30), f.Random.Number(8, 15), 0, 0))
+            .RuleFor(b => b.EndTime, (f, b) => new DateTime(2026, 11, b.StartTime.Day, f.Random.Number(b.StartTime.Hour, 16), 0, 0))
+            .RuleFor(b => b.Machine, f => f.PickRandom(machines))
+            .RuleFor(b => b.Customer, f => f.PickRandom(customers))
+            .RuleFor(b => b.BookedPricePerHour, (f, b) => b.Machine.PricePerHour)
+            .FinishWith((f, b) =>
+            {
+                var invoice = new Invoice()
+                {
+                    InvoiceNumber = invoiceNumbers[invoiceIndex],
+                    CreatedAt = b.EndTime,
+                    DueAt = b.EndTime.AddDays(30),
+                };
+
+                b.Invoice = invoice;
+                invoiceIndex++;
+            });
+
+        return bookingGenerator.Generate(invoiceNumbers.Count);
     }
 }

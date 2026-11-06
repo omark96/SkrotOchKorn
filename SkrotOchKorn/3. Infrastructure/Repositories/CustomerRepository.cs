@@ -1,4 +1,5 @@
-﻿using Domain.Interfaces;
+﻿using Domain.Entities;
+using Domain.Interfaces;
 using Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -15,5 +16,10 @@ public class CustomerRepository(ApplicationDbContext context) : ICustomerReposit
         return await context.Customers
            .Select(e => e.CustomerNumber == customerNumber)
            .AnyAsync();
+    }
+
+    public async Task<List<Customer>> GetAllAsync()
+    {
+        return await context.Customers.ToListAsync();
     }
 }

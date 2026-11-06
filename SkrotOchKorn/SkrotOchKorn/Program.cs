@@ -20,11 +20,18 @@ namespace SkrotOchKorn
             builder.Services.AddRazorComponents()
                 .AddInteractiveServerComponents();
 
+            builder.Services.AddScoped<IMachineRepository, MachineRepository>();
+            builder.Services.AddScoped<IBookingRepository, BookingRepository>();
+            builder.Services.AddScoped<IInvoiceRepository, InvoiceRepository>();
             builder.Services.AddScoped<IEmployeeRepository, EmployeeRepository>();
             builder.Services.AddScoped<IEmploymentTypeRepository, EmploymentTypeRepository>();
             builder.Services.AddScoped<ITitleRepository, TitleRepository>();
             builder.Services.AddScoped<ICustomerRepository, CustomerRepository>();
 
+
+            builder.Services.AddScoped<IBookingService, BookingService>();
+            builder.Services.AddScoped<IMachineService, MachineService>();
+            builder.Services.AddScoped<IInvoiceService, InvoiceService>();
             builder.Services.AddScoped<IEmployeeService, EmployeeService>();
             builder.Services.AddScoped<IEmploymentTypeService, EmploymentTypeService>();
             builder.Services.AddScoped<ITitleService, TitleService>();
