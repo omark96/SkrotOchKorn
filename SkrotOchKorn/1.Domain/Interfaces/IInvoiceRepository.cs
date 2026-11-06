@@ -6,4 +6,5 @@ namespace Domain.Interfaces;
 
 public interface IInvoiceRepository
 {
+    Task<bool> InvoiceNumberExists(string invoiceNumber);
 }
