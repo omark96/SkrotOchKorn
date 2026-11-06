@@ -56,7 +56,8 @@ namespace SkrotOchKorn
 
             builder.Services.AddIdentityCore<ApplicationUser>(options =>
                 {
-                    options.SignIn.RequireConfirmedAccount = true;
+                    options.SignIn.RequireConfirmedAccount = false;
+                    options.User.RequireUniqueEmail = true;
                     options.Stores.SchemaVersion = IdentitySchemaVersions.Version3;
                 })
                 .AddRoles<IdentityRole>()
@@ -64,7 +65,6 @@ namespace SkrotOchKorn
                 .AddSignInManager()
                 .AddDefaultTokenProviders();
 
-            builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSender>();
 
             var app = builder.Build();
 
