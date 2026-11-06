@@ -2,9 +2,6 @@
 using Domain.Interfaces;
 using Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace Infrastructure.Repositories;
 
@@ -13,5 +10,14 @@ public class MachineRepository(ApplicationDbContext context) : IMachineRepositor
     public async Task<List<Machine>> GetAllAsync()
     {
         return await context.Machines.ToListAsync();
+    }
+
+    public async Task<List<Machine>> GetDailyBookingsAsync(DateOnly selectedDate)
+    {
+        var dailyBookings = await context.Machines
+            .Include(m => m.Bookings.Where(b => DateOnly.FromDateTime(b.StartTime) == selectedDate))
+            .ToListAsync();
+
+        return dailyBookings;
     }
 }

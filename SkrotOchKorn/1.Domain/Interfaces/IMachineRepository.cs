@@ -1,11 +1,9 @@
 ﻿using Domain.Entities;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace Domain.Interfaces;
 
 public interface IMachineRepository
 {
+    Task<List<Machine>> GetDailyBookingsAsync(DateOnly selectedDate);
     Task<List<Machine>> GetAllAsync();
 }
