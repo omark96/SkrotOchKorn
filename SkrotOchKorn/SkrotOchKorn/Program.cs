@@ -27,6 +27,7 @@ namespace SkrotOchKorn
             builder.Services.AddScoped<IEmploymentTypeRepository, EmploymentTypeRepository>();
             builder.Services.AddScoped<ITitleRepository, TitleRepository>();
             builder.Services.AddScoped<ICustomerRepository, CustomerRepository>();
+            builder.Services.AddScoped<IMachineRepository, MachineRepository>();
 
 
             builder.Services.AddScoped<IBookingService, BookingService>();
@@ -36,6 +37,7 @@ namespace SkrotOchKorn
             builder.Services.AddScoped<IEmploymentTypeService, EmploymentTypeService>();
             builder.Services.AddScoped<ITitleService, TitleService>();
             builder.Services.AddScoped<ICustomerService, CustomerService>();
+            builder.Services.AddScoped<IMachineService, MachineService>();
 
 
             builder.Services.AddCascadingAuthenticationState();

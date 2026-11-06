@@ -1,0 +1,68 @@
+﻿@rendermode InteractiveServer
+@page "/book"
+@using Domain.DTOs
+@using Domain.Entities
+@using Domain.Interfaces
+@inject IMachineService machineService
+
+<h3>Book</h3>
+<div class="d-flex flex-column align-items-center gap-4 overflow-x-auto">
+    <div class="d-flex gap-3">
+        <button @onclick="async () => await ChangeDate(-1)" class="btn btn-secondary">&lt;-</button>
+        <h4>@selectedDate.ToString()</h4>
+        <button @onclick="async () => await ChangeDate(1)" class="btn btn-secondary">-&gt;</button>
+    </div>
+    <div class="booking-grid container">
+        @foreach(var machine in machines)
+        {
+            <div class="row">
+                <div 
+                    class="col d-flex justify-content-center align-items-center border border-1"
+                >
+                    @machine.Name
+                </div>
+                @foreach(var slot in machine.Slots)
+                {
+                    @if (slot.Booked || dateInThePast)
+                    {
+                        <div class="booking-grid__slot booking-grid__slot--booked bg-body-secondary col d-flex justify-content-center align-items-center ratio ratio-1x1 border border-1">
+                            @slot.StartTime.ToShortTimeString()
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="booking-grid__slot col d-flex justify-content-center align-items-center ratio ratio-1x1 border border-1">
+                            @slot.StartTime.ToShortTimeString()
+                        </div>
+                    }
+                }
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    private List<BookingGridMachineDTO> machines = [];
+    private DateOnly selectedDate;
+    private bool dateInThePast;
+    private int openHour = 8;
+    private int closeHour = 16;
+
+    protected override async Task OnInitializedAsync()
+    {
+        selectedDate = DateOnly.FromDateTime(DateTime.Now);
+        await FetchMachines();
+    }
+
+    private async Task ChangeDate(int days)
+    {
+        selectedDate = selectedDate.AddDays(days);
+        dateInThePast = selectedDate < DateOnly.FromDateTime(DateTime.Now);
+        await FetchMachines();
+    }
+
+    private async Task FetchMachines()
+    {
+        machines = await machineService.GetDailyBookingsAsync(selectedDate);
+    }
+}

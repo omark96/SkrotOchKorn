@@ -1,0 +1,12 @@
+/* CSS for Book component */
+.booking-grid {
+    min-width: 900px;
+
+    .booking-grid__slot:not(.booking-grid__slot--booked):hover {
+        background-color: var(--bs-tertiary-bg);
+        cursor: pointer;
+    }
+
+    .booking-grid__slot--booked {
+    }
+}
