@@ -38,7 +38,6 @@ public class CustomerService(ICustomerRepository customerRepository) : ICustomer
             CustomerNumber = await NewCustomerNumber()
         };
 
-        customerRepository.AddCustomer(customer);
-        return await customerRepository.SaveChangesAsync();
+        return await customerRepository.AddCustomer(customer);
     }
 }
