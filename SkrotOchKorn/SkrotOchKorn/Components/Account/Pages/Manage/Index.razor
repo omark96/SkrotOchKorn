@@ -1,12 +1,14 @@
 ﻿@page "/Account/Manage"
 
 @using System.ComponentModel.DataAnnotations
-@using Microsoft.AspNetCore.Identity
+@using Domain.Interfaces
 @using Infrastructure.Data;
+@using Microsoft.AspNetCore.Identity
 
 @inject UserManager<ApplicationUser> UserManager
 @inject SignInManager<ApplicationUser> SignInManager
 @inject IdentityRedirectManager RedirectManager
+@inject ICustomerService CustomerService
 
 <PageTitle>Profile</PageTitle>
 
@@ -55,7 +57,7 @@
         }
 
         username = await UserManager.GetUserNameAsync(user);
-        phoneNumber = await UserManager.GetPhoneNumberAsync(user);
+        phoneNumber = (await CustomerService.GetCustomerByApplicationUserIdAsync(user.Id))?.PhoneNumber;
 
         Input.PhoneNumber ??= phoneNumber;
     }
@@ -70,11 +72,10 @@
 
         if (Input.PhoneNumber != phoneNumber)
         {
-            var setPhoneResult = await UserManager.SetPhoneNumberAsync(user, Input.PhoneNumber);
-            if (!setPhoneResult.Succeeded)
+            var updated = await CustomerService.UpdatePhoneNumberAsync(user.Id, Input.PhoneNumber!);
+            if (!updated)
             {
                 RedirectManager.RedirectToCurrentPageWithStatus("Error: Failed to set phone number.", HttpContext);
-                return;
             }
         }
 

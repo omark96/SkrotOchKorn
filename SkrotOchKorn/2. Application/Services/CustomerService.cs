@@ -40,4 +40,22 @@ public class CustomerService(ICustomerRepository customerRepository) : ICustomer
 
         return await customerRepository.AddCustomer(customer);
     }
+
+    public async Task<Customer?> GetCustomerByApplicationUserIdAsync(string userId)
+    {
+        return await customerRepository.GetCustomerByApplicationUserIdAsync(userId);
+    }
+
+    public async Task <bool> UpdatePhoneNumberAsync(string userId, string phoneNumber)
+    {
+        var customer = await GetCustomerByApplicationUserIdAsync(userId);
+        if (customer is null)
+            return false;
+
+        if (customer.PhoneNumber == phoneNumber)
+            return true;
+
+        customer.PhoneNumber = phoneNumber;
+        return await customerRepository.SaveChangesAsync();
+    }
 }
