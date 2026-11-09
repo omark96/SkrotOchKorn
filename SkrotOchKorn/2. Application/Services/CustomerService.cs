@@ -26,4 +26,19 @@ public class CustomerService(ICustomerRepository customerRepository) : ICustomer
         return customerNumber;
     }
 
+    public async Task<bool> CreateCustomer(string name, string address, string phoneNumber, string email, string userId)
+    {
+        var customer = new Customer
+        {
+            Name = name,
+            Address = address,
+            PhoneNumber = phoneNumber,
+            Email = email,
+            UserId = userId,
+            CustomerNumber = await NewCustomerNumber()
+        };
+
+        customerRepository.AddCustomer(customer);
+        return await customerRepository.SaveChangesAsync();
+    }
 }

@@ -9,4 +9,6 @@ public interface ICustomerService
 {
     Task<List<Customer>> GetAllAsync();
     Task<string> NewCustomerNumber();
+
+    Task<bool> CreateCustomer(string name, string address, string phoneNumber, string email, string userId);
 }
