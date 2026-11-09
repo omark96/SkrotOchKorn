@@ -1,14 +1,16 @@
 ﻿@page "/Account/Register"
 
 @using System.ComponentModel.DataAnnotations
-@using Microsoft.AspNetCore.Identity
+@using Domain.Interfaces
 @using Infrastructure.Data;
+@using Microsoft.AspNetCore.Identity
 
 @inject UserManager<ApplicationUser> UserManager
 @inject IUserStore<ApplicationUser> UserStore
 @inject SignInManager<ApplicationUser> SignInManager
 @inject ILogger<Register> Logger
 @inject IdentityRedirectManager RedirectManager
+@inject ICustomerService CustomerService
 
 <PageTitle>Register</PageTitle>
 
@@ -26,6 +28,21 @@
                 <InputText @bind-Value="Input.Email" id="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="name@example.com" />
                 <label for="Input.Email">Email</label>
                 <ValidationMessage For="() => Input.Email" class="text-danger" />
+            </div>
+            <div class="form-floating mb-3">
+                <InputText @bind-Value="Input.Name" id="Input.Name" class="form-control" autocomplete="name" aria-required="true" placeholder="Name" />
+                <label for="Input.Name">Name</label>
+                <ValidationMessage For="() => Input.Name" class="text-danger" />
+            </div>
+            <div class="form-floating mb-3">
+                <InputText @bind-Value="Input.Address" id="Input.Address" class="form-control" autocomplete="street" aria-required="true" placeholder="Address" />
+                <label for="Input.Address">Address</label>
+                <ValidationMessage For="() => Input.Address" class="text-danger" />
+            </div>
+            <div class="form-floating mb-3">
+                <InputText @bind-Value="Input.PhoneNumber" id="Input.PhoneNumber" class="form-control" autocomplete="tel" aria-required="true" placeholder="Phone number"/>
+                <label for="Input.PhoneNumber">Phone Number</label>
+                <ValidationMessage For="() => Input.PhoneNumber" class="text-danger" />
             </div>
             <div class="form-floating mb-3">
                 <InputText type="password" @bind-Value="Input.Password" id="Input.Password" class="form-control" autocomplete="new-password" aria-required="true" placeholder="password" />
@@ -74,6 +91,18 @@
             return;
         }
 
+        await UserManager.AddToRoleAsync(user, "Customer");
+
+        var customerCreated = await CustomerService.CreateCustomer(
+            Input.Name, Input.Address, Input.PhoneNumber, Input.Email, user.Id);
+
+        if (!customerCreated)
+        {
+            await UserManager.DeleteAsync(user);
+            identityErrors = [new IdentityError { Description = "Could not create customer." }];
+            return;
+        }
+
         Logger.LogInformation("User created a new account with password.");
 
 
@@ -109,6 +138,21 @@
         [EmailAddress]
         [Display(Name = "Email")]
         public string Email { get; set; } = "";
+
+        [Required]
+        [StringLength(100, ErrorMessage = "The {0} must be at least {2} and at max {1} characters long.", MinimumLength = 2)]
+        [Display(Name = "Name")]
+        public string Name { get; set; } = "";
+
+        [Required]
+        [StringLength(100, ErrorMessage = "The {0} must be at least {2} and  at max {1} characters long.", MinimumLength = 4)]
+        [Display(Name = "Address")]
+        public string Address { get; set; } = "";
+
+        [Required]
+        [Phone]
+        [Display(Name = "Phone number")]
+        public string PhoneNumber { get; set; } = "";
 
         [Required]
         [StringLength(100, ErrorMessage = "The {0} must be at least {2} and at max {1} characters long.", MinimumLength = 6)]

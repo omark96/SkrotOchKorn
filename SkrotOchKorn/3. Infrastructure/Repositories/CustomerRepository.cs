@@ -13,9 +13,28 @@ public class CustomerRepository(ApplicationDbContext context) : ICustomerReposit
     public async Task<bool> CustomerNumberExists(string customerNumber)
     {
 
-        return await context.Customers
-           .Select(e => e.CustomerNumber == customerNumber)
-           .AnyAsync();
+        return await context.Customers.AnyAsync(c => c.CustomerNumber == customerNumber);
+    }
+
+    public void AddCustomer(Customer customer)
+    {
+        context.Customers.Add(customer);
+    }
+
+    public async Task<bool> SaveChangesAsync()
+    {
+        try
+        {
+            return await context.SaveChangesAsync() > 0;
+        }
+        catch(DbUpdateException ex)
+        {
+            foreach(var entry in ex.Entries)
+            {
+                entry.State = EntityState.Detached;
+            }
+            return false;
+        }
     }
 
     public async Task<List<Customer>> GetAllAsync()
