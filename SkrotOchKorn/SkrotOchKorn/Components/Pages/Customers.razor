@@ -1,0 +1,57 @@
+﻿@page "/customers"
+
+@using Domain.Entities
+@using Domain.Interfaces
+@using Microsoft.AspNetCore.Authorization
+
+@attribute [Authorize(Roles = "Admin,Employee")]
+@inject ICustomerService CustomerService
+
+<PageTitle>Customers</PageTitle>
+
+<h1>All customers</h1>
+
+@if(customers is null)
+{
+    <p>Loading...</p>
+}
+else if(customers.Count == 0)
+{
+    <p>There are no customers.</p>
+}
+else
+{
+    <table class="table table-striped table-hover">
+        <thead>
+            <tr>
+                <th>Customer number</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Address</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach(var customer in customers)
+            {
+                <tr>
+                    <td>@customer.CustomerNumber</td>
+                    <td><a href="customers/@customer.Id">@customer.Name</a></td>
+                    <td>@customer.Email</td>
+                    <td>@customer.PhoneNumber</td>
+                    <td>@customer.Address</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code{
+    private List<Customer>? customers;
+
+    protected override async Task OnInitializedAsync()
+    {
+        customers = await CustomerService.GetAllAsync();
+        customers.Sort((a,b) => a.Name.CompareTo(b.Name));
+    }
+}
