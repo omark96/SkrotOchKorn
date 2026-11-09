@@ -1,0 +1,59 @@
+﻿@page "/employee-register"
+@* @attribute [Authorize(Roles = "Admin")]  *@
+
+@inject IEmployeeService EmployeeService
+
+@using Domain.Entities
+@using Domain.Interfaces
+@using Microsoft.AspNetCore.Authorization
+
+
+<h3 class="text-center">Employee Register</h3>
+
+@if (!employees.Any())
+{
+	<p>No employees to display...</p>
+}
+else
+{	<table class="table table-striped">
+		<thead>
+				<tr>
+					<th>Name</th>
+					<th>SSN</th>
+					<th>Email</th>
+					<th>Phone number</th>
+					<th>EmployeeNumber</th>
+				</tr>
+		</thead>
+		<tbody>
+			@foreach (var employee in employees)
+			{
+		
+				<tr>
+					<td>@employee.Name</td>
+					<td>@employee.SSN</td>
+					<td>@employee.Email</td>
+					<td>@employee.PhoneNumber</td>
+					<td>@employee.EmployeeNumber</td>
+					<td>
+						<NavLink href="@($"/employee-register-details/{employee.Id}")">Details</NavLink>
+					</td>
+				</tr>
+		
+			}
+		</tbody>
+	</table>
+}
+
+@code {
+
+	private List<Employee> employees = new();
+
+	protected override async Task OnInitializedAsync()
+	{
+		employees = await EmployeeService.GetAllEmployeesAsync();
+
+	}
+
+
+}

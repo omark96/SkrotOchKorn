@@ -1,0 +1,64 @@
+﻿@page "/employee-register-details/{EmployeeId:int}"
+@using Domain.Entities
+@using Domain.Interfaces
+
+
+@inject IEmployeeService EmployeeService
+
+<h3 class="text-center">Employee Register Details</h3>
+
+
+@if (isLoading)
+{
+	<p>Loading employee.</p>
+}
+else if (employee == null)
+{
+	<p>Employee not found.</p>
+}
+else
+{
+	
+		<table class="table table-striped">
+			<thead>
+				<tr>
+					<th>Name</th>
+					<th>Employment type</th>
+					<th>Hiring date</th>
+					<th>Title</th>
+
+				</tr>
+			</thead>
+			<tbody>
+					<tr>
+						<td>@employee.Name</td>
+						<td>@employee.EmploymentType.Name</td>
+						<td>@employee.EmploymentDate</td>
+						<td>@employee.Title.Name</td>
+				
+					</tr>
+			</tbody>
+		</table>
+
+}
+
+
+@code {
+
+	[Parameter]
+	public int EmployeeId { get; set; }
+
+	private Employee? employee;
+	private bool isLoading = true;
+
+
+	protected override async Task OnInitializedAsync()
+	{
+		employee = await EmployeeService.GetEmployeeByIdAsync(EmployeeId);
+
+		isLoading = false;
+
+	}
+
+
+}
