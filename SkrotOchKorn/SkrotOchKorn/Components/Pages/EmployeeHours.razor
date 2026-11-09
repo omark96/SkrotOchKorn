@@ -1,0 +1,124 @@
+﻿@page "/employee-hours"
+@using Domain.Entities
+@using Domain.Interfaces
+@inject IEmployeeService employeeService
+@inject IMachineService machineService
+@inject IBookingService bookingService
+@rendermode InteractiveServer
+
+<div class="d-flex flex-column justify-content-center align-items-center">
+	<p>Our employees have been contracted: @TotalWorkHours hours this month.</p>
+	<p>Workable hours in this month for each employee: @WorkHoursInMonth</p>
+	<div class="d-flex gap-3">
+		<button class="btn btn-secondary" @onclick="() => ChangeMonth(-1)">&lt;</button>
+		<h4 class="text-center" style="width: 8rem;">@TargetDate.ToString("MMMM")</h4>
+		<button @onclick="() => ChangeMonth(1)" class="btn btn-secondary">&gt;</button>
+	</div>
+</div>
+
+@if (Employees != null)
+{
+
+		<table class="table table-striped">
+			<thead>
+				<tr>
+					<th>Name</th>
+					<th>Contracted Hours</th>
+					<th>Debitable %</th>
+				</tr>
+			</thead>
+			<tbody>
+					@foreach(var employee in Employees)
+					{
+						<tr>
+							<td>@employee.Name</td>
+							<td>@CalculateHoursEmployee(employee.Machine.Bookings)</td>
+							<td>@((CalculateHoursEmployee(employee.Machine.Bookings)/WorkHoursInMonth*100).ToString("0.##"))% </td>
+						</tr>
+					}
+			</tbody>
+		</table>
+}
+
+@code {
+	private List<Booking> Bookings { get; set; } = new();
+	private List<Employee> Employees { get; set; } = new();
+	private DateTime TargetDate { get; set; } = DateTime.UtcNow;
+	private double TotalWorkHours { get; set; } = 0;
+	private double WorkHoursInMonth { get; set; }
+
+	protected override async Task OnInitializedAsync()
+	{
+		Employees = await employeeService.GetAllWithBookingsAsync();
+		GetAllBookings();
+		UpdateTotalWorkHours();
+		WorkHoursInMonth = HoursPerMonth();
+	}
+
+	private void GetAllBookings()
+	{
+
+		foreach(var employee in Employees)
+		{
+			foreach(var booking in employee.Machine.Bookings)
+			{
+				Bookings.Add(booking);
+			}
+		}
+
+	}
+
+	private int HoursPerMonth()
+	{
+		int workDaysInMonth = 0;
+
+		DateTime date = new DateTime(TargetDate.Year, TargetDate.Month, 1);
+
+		while (date.Month == TargetDate.Month)
+		{
+			if (date.DayOfWeek != DayOfWeek.Saturday && date.DayOfWeek != DayOfWeek.Sunday)
+			{
+				workDaysInMonth++;
+			}
+
+			date = date.AddDays(1);
+
+		}
+		return workDaysInMonth * 8;
+	}
+
+	private void UpdateTotalWorkHours()
+	{		
+		TotalWorkHours = 0;
+
+		foreach(var booking in Bookings)
+		{
+			if (booking.StartTime.Month == TargetDate.Month && booking.StartTime.Year == TargetDate.Year)
+			{
+				TotalWorkHours += (booking.EndTime - booking.StartTime).TotalHours;
+			}
+		}
+	}
+
+	private double CalculateHoursEmployee(List<Booking> bookings)
+	{
+		double workedHours = 0;
+
+		foreach(var booking in bookings)
+		{
+			if(booking.StartTime.Month == TargetDate.Month && booking.StartTime.Year == TargetDate.Year)
+			{
+				workedHours += (booking.EndTime - booking.StartTime).TotalHours;
+			}
+		}
+		return workedHours;
+	}
+
+	private void ChangeMonth(int amount)
+	{
+		TargetDate = TargetDate.AddMonths(amount);
+		UpdateTotalWorkHours();
+		WorkHoursInMonth = HoursPerMonth();
+	}
+
+}

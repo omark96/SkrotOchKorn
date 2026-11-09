@@ -5,6 +5,11 @@ namespace Application.Services;
 
 public class EmployeeService(IEmployeeRepository employeeRepository) : IEmployeeService
 {
+    public async Task<List<Employee>> GetAllWithBookingsAsync()
+    {
+        return await employeeRepository.GetAllWithBookingsAsync();
+    }
+
     public async Task<List<Employee>> GetAllWithTitleAsync(string title)
     {
         return await employeeRepository.GetAllWithTitleAsync(title);
