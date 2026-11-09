@@ -16,9 +16,10 @@ public class CustomerRepository(ApplicationDbContext context) : ICustomerReposit
         return await context.Customers.AnyAsync(c => c.CustomerNumber == customerNumber);
     }
 
-    public void AddCustomer(Customer customer)
+    public async Task<bool> AddCustomer(Customer customer)
     {
         context.Customers.Add(customer);
+        return await SaveChangesAsync();
     }
 
     public async Task<bool> SaveChangesAsync()
