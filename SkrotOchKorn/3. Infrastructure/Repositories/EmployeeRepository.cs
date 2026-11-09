@@ -2,6 +2,7 @@
 using Domain.Interfaces;
 using Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 
 namespace Infrastructure.Repositories;
 
@@ -12,6 +13,16 @@ public class EmployeeRepository(ApplicationDbContext context) : IEmployeeReposit
         return await context.Employees
             .Select(e => e.EmployeeNumber == employeeNumber)
             .AnyAsync();
+    }
+
+    public async Task<List<Employee>> GetAllWithBookingsAsync()
+    {
+        return await context.Employees
+            .Include(e => e.Machine)
+            .ThenInclude(m => m.Bookings)
+            .Where(e => e.Machine != null)
+            .OrderBy(e => e.Name)
+            .ToListAsync();
     }
 
     public async Task<List<Employee>> GetAllWithTitleAsync(string title)
