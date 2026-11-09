@@ -1,4 +1,5 @@
 ﻿@page "/customers"
+@rendermode InteractiveServer
 
 @using Domain.Entities
 @using Domain.Interfaces
@@ -10,6 +11,7 @@
 <PageTitle>Customers</PageTitle>
 
 <h1>All customers</h1>
+<input class="form-control" placeholder="Search by name or customer number" @bind="searchTerm" @bind:event="oninput"/>
 
 @if(customers is null)
 {
@@ -32,7 +34,7 @@ else
             </tr>
         </thead>
         <tbody>
-            @foreach(var customer in customers)
+            @foreach(var customer in GetFilteredCustomers())
             {
                 <tr>
                     <td>@customer.CustomerNumber</td>
@@ -48,6 +50,29 @@ else
 
 @code{
     private List<Customer>? customers;
+
+    private string searchTerm = "";
+
+    private IEnumerable<Customer> GetFilteredCustomers()
+    {
+        if (customers is null)
+            return [];
+
+        if (string.IsNullOrWhiteSpace(searchTerm))
+            return customers;
+
+        var result = new List<Customer>();
+
+        foreach(var customer in customers)
+        {
+            bool nameMatches = customer.Name.Contains(searchTerm, StringComparison.OrdinalIgnoreCase);
+            bool numberMatches = customer.CustomerNumber.Contains(searchTerm);
+
+            if (nameMatches || numberMatches)
+                result.Add(customer);
+        }
+        return result;
+    }
 
     protected override async Task OnInitializedAsync()
     {
