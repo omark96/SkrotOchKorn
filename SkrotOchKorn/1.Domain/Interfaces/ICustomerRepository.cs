@@ -11,4 +11,5 @@ public interface ICustomerRepository
     Task<bool> AddCustomer(Customer customer);
     Task<bool> SaveChangesAsync();
     Task<List<Customer>> GetAllAsync();
+    Task<Customer?> GetCustomerByApplicationUserIdAsync(string userId);
 }

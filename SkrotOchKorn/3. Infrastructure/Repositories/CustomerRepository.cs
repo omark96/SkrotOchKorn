@@ -42,4 +42,9 @@ public class CustomerRepository(ApplicationDbContext context) : ICustomerReposit
     {
         return await context.Customers.ToListAsync();
     }
+
+    public async Task<Customer?> GetCustomerByApplicationUserIdAsync(string userId)
+    {
+        return await context.Customers.FirstOrDefaultAsync(c => c.UserId == userId);
+    }
 }

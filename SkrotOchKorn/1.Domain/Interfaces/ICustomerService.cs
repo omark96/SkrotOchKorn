@@ -11,4 +11,6 @@ public interface ICustomerService
     Task<string> NewCustomerNumber();
 
     Task<bool> CreateCustomer(string name, string address, string phoneNumber, string email, string userId);
+    Task<Customer?> GetCustomerByApplicationUserIdAsync(string userId);
+    Task<bool> UpdatePhoneNumberAsync(string userId, string phoneNumber);
 }
