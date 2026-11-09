@@ -22,4 +22,14 @@ public class EmployeeService(IEmployeeRepository employeeRepository) : IEmployee
         }
         return employeeNumber;
     }
+
+    public async Task<List<Employee>> GetAllEmployeesAsync()
+    {
+        return await employeeRepository.GetAllEmployeesAsync();
+    }
+
+    public async Task<Employee?> GetEmployeeByIdAsync(int employeeId)
+    {
+        return await employeeRepository.GetEmployeeByIdAsync(employeeId);
+    }
 }

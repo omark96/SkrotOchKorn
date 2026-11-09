@@ -7,6 +7,8 @@ namespace Domain.Interfaces;
 
 public interface IEmployeeService
 {
+    Task<List<Employee>> GetAllEmployeesAsync();
     Task<List<Employee>> GetAllWithTitleAsync(string title);
+    Task<Employee?> GetEmployeeByIdAsync(int employeeId);
     Task<string> NewEmployeeNumber();
 }
