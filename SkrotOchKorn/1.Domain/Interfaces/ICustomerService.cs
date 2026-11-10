@@ -1,4 +1,5 @@
-﻿using Domain.Entities;
+﻿using Domain.DTOs;
+using Domain.Entities;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -12,5 +13,7 @@ public interface ICustomerService
 
     Task<bool> CreateCustomer(string name, string address, string phoneNumber, string email, string userId);
     Task<Customer?> GetCustomerByApplicationUserIdAsync(string userId);
+    Task<Customer?> GetCustomerByIdAsync(int id);
     Task<bool> UpdatePhoneNumberAsync(string userId, string phoneNumber);
+    Task<bool> UpdateCustomerAsync(EditCustomerDTO dto);
 }

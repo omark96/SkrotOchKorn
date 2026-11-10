@@ -47,4 +47,13 @@ public class CustomerRepository(ApplicationDbContext context) : ICustomerReposit
     {
         return await context.Customers.FirstOrDefaultAsync(c => c.UserId == userId);
     }
+
+    public async Task<Customer?> GetCustomerByIdAsync(int id) 
+        => await context.Customers.FirstOrDefaultAsync(c => c.Id == id);
+
+    public async Task<bool> UpdateCustomerAsync(Customer customer)
+    {
+        context.Customers.Update(customer);
+        return await SaveChangesAsync();
+    }
 }

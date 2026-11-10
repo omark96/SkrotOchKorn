@@ -1,4 +1,5 @@
-﻿using Domain.Entities;
+﻿using Domain.DTOs;
+using Domain.Entities;
 using Domain.Interfaces;
 using System;
 using System.Collections.Generic;
@@ -46,6 +47,11 @@ public class CustomerService(ICustomerRepository customerRepository) : ICustomer
         return await customerRepository.GetCustomerByApplicationUserIdAsync(userId);
     }
 
+    public async Task<Customer?> GetCustomerByIdAsync(int id)
+    {
+        return await customerRepository.GetCustomerByIdAsync(id);
+    }
+
     public async Task <bool> UpdatePhoneNumberAsync(string userId, string phoneNumber)
     {
         var customer = await GetCustomerByApplicationUserIdAsync(userId);
@@ -57,5 +63,18 @@ public class CustomerService(ICustomerRepository customerRepository) : ICustomer
 
         customer.PhoneNumber = phoneNumber;
         return await customerRepository.SaveChangesAsync();
+    }
+
+    public async Task<bool> UpdateCustomerAsync(EditCustomerDTO dto)
+    {
+        var customer = await customerRepository.GetCustomerByIdAsync(dto.Id);
+        if (customer is null)
+            return false;
+
+        customer.Name = dto.Name;
+        customer.Address = dto.Address;
+        customer.PhoneNumber = dto.PhoneNumber;
+
+        return await customerRepository.UpdateCustomerAsync(customer);
     }
 }
