@@ -30,7 +30,8 @@ else
                 <th>Name</th>
                 <th>Email</th>
                 <th>Phone</th>
-                <th>Address</th>
+                <th class="d-none d-md-table-cell">Address</th>
+                <th></th>
             </tr>
         </thead>
         <tbody>
@@ -41,7 +42,10 @@ else
                     <td><a href="customers/@customer.Id">@customer.Name</a></td>
                     <td>@customer.Email</td>
                     <td>@customer.PhoneNumber</td>
-                    <td>@customer.Address</td>
+                    <td class="d-none d-md-table-cell">@customer.Address</td>
+                    <td>
+                        <a href="customers/@customer.Id/edit" class="btn btn-sm btn-outline-dark">Edit</a>
+                    </td>
                 </tr>
             }
         </tbody>
