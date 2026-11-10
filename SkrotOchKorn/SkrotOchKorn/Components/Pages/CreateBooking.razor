@@ -1,0 +1,18 @@
+﻿@page "/create-booking"
+@using Microsoft.AspNetCore.Authorization
+@rendermode InteractiveServer
+
+@attribute [Authorize(Roles = "Customer")]
+
+<p>MachineId: @machineId</p>
+<p>Start: @start</p>
+<p>End: @end</p>
+
+@code {
+    [SupplyParameterFromQuery]
+    private DateTime start { get; set; }
+    [SupplyParameterFromQuery]
+    private DateTime end { get; set; }
+    [SupplyParameterFromQuery]
+    private int machineId { get; set; }
+}

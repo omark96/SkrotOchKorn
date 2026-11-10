@@ -1,6 +1,6 @@
-﻿using Domain.DTOs;
-using Domain.Entities;
+﻿using Domain.Entities;
 using Domain.Interfaces;
+using Domain.ViewModels;
 
 namespace Application.Services;
 
@@ -10,18 +10,24 @@ public class MachineService(IMachineRepository machineRepository) : IMachineServ
     {
         return await machineRepository.GetAllAsync();
     }
-    public async Task<List<BookingGridMachineDTO>> GetDailyBookingsAsync(DateOnly selectedDate)
+    public async Task<List<BookingGridMachineVM>> GetDailyBookingsAsync(DateOnly selectedDate)
     {
         int openTime = 8;
         int closeTime = 17;
         var machines = await machineRepository
             .GetDailyBookingsAsync(selectedDate);
 
-        List<BookingGridMachineDTO> machineDTOs = [];
+        List<BookingGridMachineVM> machineDTOs = [];
 
         foreach (var machine in machines)
         {
-            List<BookingGridSlotDTO> slots = [];
+            List<BookingGridSlotVM> slots = [];
+
+            var machineDto = new BookingGridMachineVM
+            {
+                Id = machine.Id,
+                Name = machine.Name,
+            };
 
             for (int time = openTime; time < closeTime; time++)
             {
@@ -30,21 +36,18 @@ public class MachineService(IMachineRepository machineRepository) : IMachineServ
                     .Where(b => date >= b.StartTime && date < b.EndTime)
                     .FirstOrDefault();
 
-                var slot = new BookingGridSlotDTO
+
+                var slot = new BookingGridSlotVM
                 {
                     StartTime = date,
                     EndTime = date.AddHours(1),
-                    Booked = booking is not null
+                    Booked = booking is not null,
+                    Machine = machineDto
                 };
                 slots.Add(slot);
             }
 
-            var machineDto = new BookingGridMachineDTO
-            {
-                Id = machine.Id,
-                Name = machine.Name,
-                Slots = slots
-            };
+            machineDto.Slots = slots;
 
             machineDTOs.Add(machineDto);
         }

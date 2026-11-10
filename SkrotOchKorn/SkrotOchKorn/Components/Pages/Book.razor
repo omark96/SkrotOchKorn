@@ -1,52 +1,59 @@
 ﻿@rendermode InteractiveServer
 @page "/book"
-@using Domain.DTOs
-@using Domain.Entities
 @using Domain.Interfaces
+@using Domain.ViewModels
+@using Microsoft.AspNetCore.Authorization
 @inject IMachineService machineService
+@inject NavigationManager Navigation
+
+@attribute [Authorize(Roles = "Customer")]
 
 <h3>Book</h3>
-<div class="d-flex flex-column align-items-center gap-4 overflow-x-auto">
+<div class="d-flex flex-column align-items-center gap-4">
     <div class="d-flex gap-3">
         <button @onclick="async () => await ChangeDate(-1)" class="btn btn-secondary">&lt;-</button>
         <h4>@selectedDate.ToString()</h4>
         <button @onclick="async () => await ChangeDate(1)" class="btn btn-secondary">-&gt;</button>
     </div>
-    <div class="booking-grid container">
-        @foreach(var machine in machines)
-        {
-            <div class="row">
-                <div 
-                    class="col d-flex justify-content-center align-items-center border border-1"
-                >
-                    @machine.Name
+    <div class="w-100 overflow-x-auto">
+        <div class="booking-grid container">
+            @foreach(var machine in machines)
+            {
+                <div class="row">
+                    <div 
+                        class="col d-flex justify-content-center align-items-center border border-1"
+                    >
+                        @machine.Name
+                    </div>
+                    @foreach(var slot in machine.Slots)
+                    {
+                        <div class="booking-grid__slot @GetSlotClass(slot) col d-flex justify-content-center align-items-center ratio ratio-1x1 border border-1"
+                             @onclick="() => SelectSlot(slot)">
+                            @slot.StartTime.ToShortTimeString()
+                        </div>
+                    }
                 </div>
-                @foreach(var slot in machine.Slots)
-                {
-                    @if (slot.Booked || dateInThePast)
-                    {
-                        <div class="booking-grid__slot booking-grid__slot--booked bg-body-secondary col d-flex justify-content-center align-items-center ratio ratio-1x1 border border-1">
-                            @slot.StartTime.ToShortTimeString()
-                        </div>
-                    }
-                    else
-                    {
-                        <div class="booking-grid__slot col d-flex justify-content-center align-items-center ratio ratio-1x1 border border-1">
-                            @slot.StartTime.ToShortTimeString()
-                        </div>
-                    }
-                }
-            </div>
-        }
+            }
+        </div>
     </div>
+</div>
+<div class="d-flex justify-content-end mt-4">
+    <button @onclick="GoToBooking" class="btn btn-primary fs-4" disabled="@(!datesSelected)">
+        Go to booking
+    </button>
 </div>
 
 @code {
-    private List<BookingGridMachineDTO> machines = [];
+    private List<BookingGridMachineVM> machines = [];
     private DateOnly selectedDate;
     private bool dateInThePast;
     private int openHour = 8;
     private int closeHour = 16;
+    private BookingGridSlotVM? selectedStartSlot;
+    private BookingGridSlotVM? selectedEndSlot;
+    private HashSet<BookingGridSlotVM> slotsToHighlight = [];
+
+    private bool datesSelected => selectedStartSlot != null && selectedEndSlot != null;
 
     protected override async Task OnInitializedAsync()
     {
@@ -64,5 +71,78 @@
     private async Task FetchMachines()
     {
         machines = await machineService.GetDailyBookingsAsync(selectedDate);
+    }
+
+    private void SelectSlot(BookingGridSlotVM slot)
+    {
+        if (slot.Booked)
+        {
+            return;
+        }
+
+        if(selectedStartSlot is null)
+        {
+            selectedStartSlot = slot;
+
+        }
+        else if (selectedStartSlot.Machine == slot.Machine &&
+            slot.StartTime > selectedStartSlot.StartTime)
+        {
+            selectedEndSlot = slot;
+            bool hasOverlappingBookings = slot.Machine.Slots
+            .Where(s => s.StartTime < slot.EndTime && selectedStartSlot.StartTime < s.EndTime && s.Booked)
+            .Any();
+            if (hasOverlappingBookings)
+            {
+                selectedStartSlot = slot;
+                selectedEndSlot = null;
+                slotsToHighlight = [];
+                return;
+            }
+            slotsToHighlight = slot.Machine.Slots
+                                .Where(s => s.StartTime >= selectedStartSlot.EndTime && s.EndTime <= selectedEndSlot.StartTime)
+                                .ToHashSet();
+            return;
+        } else if(selectedStartSlot.Machine != slot.Machine)
+        {
+            selectedStartSlot = slot;
+        }
+        else 
+        {
+            selectedStartSlot = null;
+        }
+        selectedEndSlot = null;
+        slotsToHighlight = [];
+    }
+
+    private string GetSlotClass(BookingGridSlotVM slot)
+    {
+        if(slot.Booked || dateInThePast)
+        {
+            return "booking-grid__slot--booked bg-dark-subtle";
+        } else if (slot == selectedStartSlot || slot == selectedEndSlot)
+        {
+            return "bg-primary";
+        }
+        if(slotsToHighlight.Contains(slot))
+        {
+            return "bg-body-secondary";
+        }
+        return "";
+    }
+
+    private void GoToBooking()
+    {
+        if(selectedStartSlot is null || selectedEndSlot is null)
+        {
+            return;
+        }
+        Navigation.NavigateTo(Navigation.GetUriWithQueryParameters("create-booking",
+        new Dictionary<string, object?>
+        {
+            ["start"] = selectedStartSlot.StartTime,
+            ["end"] = selectedEndSlot.EndTime,
+            ["machineId"] = selectedStartSlot.Machine.Id,
+        }));
     }
 }
