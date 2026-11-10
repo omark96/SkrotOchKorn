@@ -1,0 +1,96 @@
+﻿@page "/customers/{Id:int}/edit"
+@rendermode InteractiveServer
+
+@using Domain.DTOs
+@using Domain.Entities
+@using Domain.Interfaces
+@using Microsoft.AspNetCore.Authorization
+
+@attribute [Authorize(Roles = "Admin,Employee")]
+
+@inject ICustomerService CustomerService
+@inject NavigationManager Navigation
+
+<PageTitle>Edit customer</PageTitle>
+
+<h1>Edit customer</h1>
+
+@if (notFound)
+{
+    <p>Customer was not found.</p>
+}
+else if(customer is null)
+{
+    <p>Loading...</p>
+}
+else
+{
+    <EditForm Model="input" OnValidSubmit="SaveAsync">
+        <DataAnnotationsValidator />
+        <ValidationSummary class="text-danger" />
+
+        <div class="mb-3">
+            <label class="form-label">Customer number</label>
+            <input class="form-control" value="@customer.CustomerNumber" disabled />
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Email</label>
+            <input class="form-control" value="@customer.Email" disabled />
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="name">Name</label>
+            <InputText id="name" @bind-Value="input.Name" class="form-control" />
+            <ValidationMessage For="() => input.Name" class="text-danger" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="address">Address</label>
+            <InputText class="form-control" id="address" @bind-Value="input.Address" />
+            <ValidationMessage For="() => input.Address" class="text-danger" />
+        </div>
+        <div class="mb-3">
+            <label for="phone" class="form-label">Phone number</label>
+            <InputText id="phone" @bind-Value="input.PhoneNumber" class="form-control" />
+            <ValidationMessage For="() => input.PhoneNumber" class="text-danger" />
+        </div>
+
+        <button type="submit" class="btn btn-primary">Save</button>
+        <a href="customers" class="btn btn-secondary">Cancel</a>
+
+    </EditForm>
+}
+
+@code{
+    [Parameter]
+    public int Id { get; set; }
+
+    private Customer? customer;
+    private EditCustomerDTO input = new();
+    private bool notFound;
+
+    protected override async Task OnInitializedAsync()
+    {
+        customer = await CustomerService.GetCustomerByIdAsync(Id);
+
+        if(customer is null)
+        {
+            notFound = true;
+            return;
+        }
+
+        input = new EditCustomerDTO
+            {
+                Id = customer.Id,
+                Name = customer.Name,
+                Address = customer.Address,
+                PhoneNumber = customer.PhoneNumber
+            };
+    }
+    private async Task SaveAsync()
+    {
+        var updated = await CustomerService.UpdateCustomerAsync(input);
+        if (updated)
+        {
+            Navigation.NavigateTo("customers"); 
+        }
+    }
+}
