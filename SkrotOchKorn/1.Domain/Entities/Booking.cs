@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Domain.Entities
+﻿namespace Domain.Entities
 {
     public class Booking
     {
@@ -10,6 +6,8 @@ namespace Domain.Entities
         public DateTime StartTime { get; set; }
         public DateTime EndTime { get; set; }
         public decimal BookedPricePerHour { get; set; }
+
+        public string Address { get; set; } = "";
 
         public int MachineId { get; set; }
         public Machine Machine { get; set; }

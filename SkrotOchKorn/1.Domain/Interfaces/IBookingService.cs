@@ -1,9 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using Domain.DTOs;
+using Domain.Entities;
 
 namespace Domain.Interfaces;
 
 public interface IBookingService
 {
+    Task<Booking> CreateAsync(CreateBookingDTO createBookingDTO);
 }

@@ -1,12 +1,86 @@
 ﻿@page "/create-booking"
+@using System.ComponentModel.DataAnnotations
+@using System.Security.Claims
+@using Domain.DTOs
+@using Domain.Entities
+@using Domain.Interfaces
 @using Microsoft.AspNetCore.Authorization
+
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject NavigationManager Navigation
+@inject ICustomerService CustomerService
+@inject IMachineService MachineService
+@inject IBookingService BookingService
+
 @rendermode InteractiveServer
 
 @attribute [Authorize(Roles = "Customer")]
 
-<p>MachineId: @machineId</p>
-<p>Start: @start</p>
-<p>End: @end</p>
+@if(customer is null)
+{
+    <div>You are not a customer</div>
+} else if(machine is null)
+{
+    <div>Machine not found</div>
+} 
+else
+{
+    <div class="booking-grid card mt-5 w-100 shadow m-auto">
+        <div class="card-body">
+            <h4 class="text-center mb-4">You are booking @machine.Name</h4>
+            <div class="row gx-3 mb-4">
+                <div class="col">
+                    <div class="border rounded p-3">
+                        <div class="d-flex gap-2">
+                            <i class="bi bi-calendar-week"></i>
+                            <p class="text-muted">Date</p>
+                        </div>
+                        <p class="fs-4 fw-semibold mb-0">@BookingDTO.Start.ToShortDateString()</p>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="border rounded p-3">
+                        <div class="d-flex gap-2">
+                            <i class="bi bi-clock"></i>
+                            <p class="text-muted">Time</p>
+                        </div>
+                        <p class="fs-4 fw-semibold mb-0">@BookingDTO.Start.ToShortTimeString() - @BookingDTO.End.ToShortTimeString()</p>
+                    </div>
+                </div>
+            </div>
+            <div class="row mb-4">
+                <div class="col">
+                    <div class="border rounded p-3">
+                        <div class="d-flex gap-2">
+                            <i class="bi bi-wallet"></i>
+                            <p class="text-muted">Total</p>
+                        </div>
+                        <p class="fs-4 fw-semibold">@bookingTotalPrice.ToString("0.00") SEK</p>
+                    </div>
+                </div>
+            </div>
+            <EditForm Model=@BookingDTO FormName="BookingForm" OnValidSubmit="ValidFormSubmitted">
+                <DataAnnotationsValidator />
+                <div class="mb-4">
+                    <label for="Address" class="form-label">Address*</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-geo-alt"></i></span>
+                    <InputText @bind-Value="@BookingDTO.Address" class="form-control" id="Address" />
+                    </div>
+                    <ValidationMessage For="() => BookingDTO.Address" />
+                </div>
+                @if (!string.IsNullOrEmpty(errorMessage))
+                {
+                    <div class="text-danger">@errorMessage</div>
+                }
+                <div class="d-flex justify-content-end">
+                <input type="submit" class="btn btn-primary" value="Create booking" />
+
+                </div>
+            </EditForm>
+        </div>
+    </div>
+}
 
 @code {
     [SupplyParameterFromQuery]
@@ -15,4 +89,66 @@
     private DateTime end { get; set; }
     [SupplyParameterFromQuery]
     private int machineId { get; set; }
+
+    public CreateBookingDTO BookingDTO { get; set; } = new();
+
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    private Customer? customer;
+    private Machine? machine;
+    private decimal bookingTotalPrice;
+    private string errorMessage = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+        var userId = user.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if(userId is null)
+        {
+            return;
+        }
+
+        customer = await CustomerService.GetCustomerByApplicationUserIdAsync(userId);
+
+        if(customer is null)
+        {
+            return;
+        }
+
+        machine = await MachineService.GetByIdAsync(machineId);
+
+        if(machine is null)
+        {
+            return;
+        }
+        int timeBooked = end.Hour - start.Hour;
+        bookingTotalPrice = timeBooked * machine.PricePerHour;
+
+        BookingDTO.Start = start;
+        BookingDTO.End = end;
+        BookingDTO.CustomerId = customer.Id;
+        BookingDTO.MachineId = machineId;
+    }
+
+    private async Task ValidFormSubmitted(EditContext editContext)
+    {
+        try
+        {
+            Booking booking = await BookingService.CreateAsync(BookingDTO);
+            Navigation.NavigateTo(Navigation.GetUriWithQueryParameters("booking-confirmation",
+            new Dictionary<string, object?>
+                {
+                    ["bookingId"] = booking.Id
+                })
+            );
+        }
+        catch(ValidationException e)
+        {
+            errorMessage = e.Message;
+        }
+
+    }
 }

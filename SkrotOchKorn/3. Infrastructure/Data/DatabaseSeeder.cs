@@ -1,6 +1,4 @@
-﻿using System.Data;
-using Application.Services;
-using Bogus;
+﻿using Bogus;
 using Bogus.Extensions.Sweden;
 using Domain.Entities;
 using Domain.Interfaces;
@@ -63,7 +61,7 @@ public class DatabaseSeeder
         if (!context.Employees.Any())
         {
             List<ApplicationUser> users = await GenerateUsersAsync(30, "Employee");
-            
+
             List<string> employeeNumbers = [];
             for (int i = 0; i < users.Count; i++)
             {
@@ -82,7 +80,7 @@ public class DatabaseSeeder
             List<ApplicationUser> users = await GenerateUsersAsync(70, "Customer");
 
             List<string> customerNumbers = [];
-            for(int i = 0; i < users.Count; i++)
+            for (int i = 0; i < users.Count; i++)
             {
                 var customerNumber = await customerService.NewCustomerNumber();
                 customerNumbers.Add(customerNumber);
@@ -123,28 +121,41 @@ public class DatabaseSeeder
         string password = "Test123!";
 
         await CreateTestUser("admin@example.com", "Admin", password);
-        await CreateTestUser("customer@example.com", "Customer", password);
+
+        var testUser = await CreateTestUser("customer@example.com", "Customer", password);
+        if (testUser is not null)
+        {
+            var testCustomerNumber = await customerService.NewCustomerNumber();
+            var testCustomer = GenerateCustomers([testUser], [testCustomerNumber]);
+            await context.Customers.AddRangeAsync(testCustomer);
+            await context.SaveChangesAsync();
+        }
+
+
+        //Should the employees also get a generated employee?
         await CreateTestUser("employee@example.com", "Employee", password);
     }
 
-    public async Task CreateTestUser(string testEmail, string role, string password)
+    public async Task<ApplicationUser?> CreateTestUser(string testEmail, string role, string password)
     {
 
-            if(await userManager.FindByEmailAsync(testEmail) is null)
+        if (await userManager.FindByEmailAsync(testEmail) is null)
+        {
+            var testUser = new ApplicationUser
             {
-                var testUser = new ApplicationUser
-                {
-                    UserName= testEmail,
-                    Email = testEmail,
-                    EmailConfirmed= true,
-                };
+                UserName = testEmail,
+                Email = testEmail,
+                EmailConfirmed = true,
+            };
 
-                var result = await userManager.CreateAsync(testUser, password);
-                if (result.Succeeded)
-                {
-                    await userManager.AddToRoleAsync(testUser, role);
-                }
+            var result = await userManager.CreateAsync(testUser, password);
+            if (result.Succeeded)
+            {
+                await userManager.AddToRoleAsync(testUser, role);
+                return testUser;
             }
+        }
+        return null;
     }
 
     public async Task GenerateRolesAsync()
@@ -263,7 +274,7 @@ public class DatabaseSeeder
         {
 
             int machineNumber = Random.Shared.Next(machineNames.Count);
-            
+
             Machine machine = new()
             {
                 Name = machineNames[machineNumber],
