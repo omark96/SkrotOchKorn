@@ -10,6 +10,12 @@ public class MachineService(IMachineRepository machineRepository) : IMachineServ
     {
         return await machineRepository.GetAllAsync();
     }
+
+    public async Task<Machine?> GetByIdAsync(int id)
+    {
+        return await machineRepository.GetByIdAsync(id);
+    }
+
     public async Task<List<BookingGridMachineVM>> GetDailyBookingsAsync(DateOnly selectedDate)
     {
         int openTime = 8;
