@@ -60,3 +60,43 @@ h1:focus {
         border: 2px solid var(--sk-primary-darker);
         color: black;
     }
+
+/*For printing*/
+@media print {
+    @page {
+        size: A4;
+        margin: 0;
+    }
+
+    html,
+    body {
+        margin: 0 !important;
+        padding: 0 !important;
+        background: white !important;
+    }
+
+        body * {
+            visibility: hidden;
+        }
+
+    .invoice-sheet,
+    .invoice-sheet * {
+        visibility: visible;
+    }
+
+    .invoice-sheet {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 210mm !important;
+        min-height: auto !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .no-print {
+        display: none !important;
+    }
+}

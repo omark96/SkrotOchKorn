@@ -1,0 +1,19 @@
+.invoice-sheet {
+    width: 210mm;
+    min-height: 297mm;
+    padding: 20mm;
+    font-size: 10pt;
+}
+
+    .invoice-sheet p {
+        margin: 0;
+    }
+
+.invoice-actions {
+    max-width: 210mm;
+    margin-inline: auto;
+}
+
+.logo {
+    height: 20mm;
+}
