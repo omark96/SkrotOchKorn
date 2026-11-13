@@ -1,0 +1,105 @@
+﻿@page "/machine-details/{Id:int}"
+@using Domain.Entities
+@using Domain.Interfaces
+@rendermode InteractiveServer
+@inject IMachineService machineService
+
+@if(Machine != null)
+{
+	<div class="d-flex justify-content-center align-items-center" style="margin: 4rem 0 4rem 0">
+		<div id="card-container" class="card shadow bg-light">
+			<div class="p-4 card-body border-bottom position-relative">
+				@if (!isEditing)
+				{
+					<h5 class="card-title m-0 pb-1">@Machine.Name #@Machine.Id
+						<i class="bi bi-pencil position-absolute top-0 end-0 m-2 small opacity-75" style="cursor: pointer;" @onclick="EnableEdit"></i>
+					</h5>
+					<p class="m-0 pt-1">Hourly price: @Machine.PricePerHour.ToString("0.##") sek</p>
+
+				}
+				else
+				{
+					<form @onsubmit="() => SaveEdit(Machine.Name, Machine.PricePerHour, Machine.Id)" class="mb-3">
+						<div class="mb-2">
+							<label class="form-label fw-bold small mb-1">Name</label>
+							<input type="text"
+								   class="form-control"
+								   @bind="Machine.Name" />
+						</div>
+
+						<div class="mb-3">
+							<label class="form-label fw-bold small mb-1">Hourly Price</label>
+							<input type="number"
+								   step="1"
+								   class="form-control"
+								   @bind="Machine.PricePerHour"/>
+						</div>
+						<button type="submit" class="btn btn-sm btn-primary">Save</button>
+						<button class="btn btn-sm btn-secondary" @onclick="CancelEdit">Cancel</button>
+					</form>
+				}
+			</div>
+
+			<div class="d-flex justify-content-center align-items-center" style="background-color: #f2f2f2;">
+				<h6 class="card-title m-2">Bookings</h6>
+			</div>
+
+			<ol class="list-group list-group-numbered">
+				@foreach(var booking in Machine.Bookings)
+				{
+					<li class="list-group-item d-flex justify-content-between align-items-start p-3 bg-light">
+						<div class="ms-2 me-auto">
+							<div class="fw-bold">@booking.Customer.Name</div>
+							@booking.StartTime
+							<br />
+							Hours: @CalculateHours(booking.EndTime, booking.StartTime)
+						</div>
+					</li>
+				}
+			</ol>
+		</div>
+	</div>
+}
+else
+{
+	<p>Machine could not be found :(</p>
+}
+
+@code {
+	[Parameter]
+	public int Id { get; set; }
+
+	private string originalName { get; set; } = "";
+	private decimal originalPph { get; set; }
+	private bool isEditing = false;
+	public Machine? Machine { get; set; }
+
+	protected override async Task OnInitializedAsync()
+	{
+		Machine = await machineService.GetByIdWithBookingAndCustomersAsync(Id);
+	}
+
+	private void EnableEdit()
+	{
+		isEditing = true;
+	}
+
+	private async Task SaveEdit(string name, decimal pph, int id)
+	{
+		isEditing = false;
+		await machineService.UpdateAsync(name, pph, id);
+	}
+
+	private void CancelEdit()
+	{
+		originalName = Machine.Name;
+		originalPph = Machine.PricePerHour;
+		isEditing = false;
+	}
+
+
+	private double CalculateHours(DateTime endTime, DateTime startTime)
+	{
+		return (endTime - startTime).TotalHours;
+	}
+}

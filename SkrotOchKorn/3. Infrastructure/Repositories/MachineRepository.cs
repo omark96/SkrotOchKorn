@@ -2,6 +2,7 @@
 using Domain.Interfaces;
 using Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 
 namespace Infrastructure.Repositories;
 
@@ -17,6 +18,30 @@ public class MachineRepository(ApplicationDbContext context) : IMachineRepositor
         return await context.Machines.FirstOrDefaultAsync(m => m.Id == id);
     }
 
+    public async Task<List<Machine>> GetAllWithBookingsAndCustomersAsync()
+    {
+        return await context.Machines
+            .Include(m => m.Bookings)
+                .ThenInclude(b => b.Customer)
+            .OrderBy(m => m.Name)
+            .ToListAsync();
+    }
+
+    public async Task<Machine?> GetByIdWithBookingAndCustomersAsync(int id)
+    {
+        var machine = await context.Machines
+            .Include(m => m.Bookings)
+                .ThenInclude(b => b.Customer)
+            .FirstOrDefaultAsync(m => m.Id == id);
+
+        if(machine == null)
+        {
+            return null;
+        }
+
+        return machine;
+    }
+
     public async Task<List<Machine>> GetDailyBookingsAsync(DateOnly selectedDate)
     {
         var dailyBookings = await context.Machines
@@ -24,5 +49,19 @@ public class MachineRepository(ApplicationDbContext context) : IMachineRepositor
             .ToListAsync();
 
         return dailyBookings;
+    }
+
+    public async Task UpdateAsync(string name, decimal pph, int id)
+    {
+        var machine = await GetByIdAsync(id);
+
+        if(machine != null)
+        {
+            machine.Name = name;
+            machine.PricePerHour = pph;
+
+            await context.SaveChangesAsync();
+        }
+        
     }
 }
