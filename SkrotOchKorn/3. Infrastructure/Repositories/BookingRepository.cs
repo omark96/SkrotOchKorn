@@ -18,6 +18,11 @@ public class BookingRepository(ApplicationDbContext context) : IBookingRepositor
         await context.SaveChangesAsync();
     }
 
+    public async Task<Booking?> GetBookingByIdAsync(int id)
+    {
+        return await context.Bookings.FirstOrDefaultAsync(b => b.Id == id);
+    }
+
     public async Task<bool> HasOverlappingBookings(int machineId, DateTime start, DateTime end)
     {
         return await context.Bookings

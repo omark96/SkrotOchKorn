@@ -5,7 +5,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Application.Services;
 
-public class BookingService(IBookingRepository bookingRepository, IMachineRepository machineRepository) : IBookingService
+public class BookingService(IBookingRepository bookingRepository, IMachineRepository machineRepository, IInvoiceService invoiceService) : IBookingService
 {
     public async Task<Booking> CreateAsync(CreateBookingDTO createBookingDTO)
     {
@@ -34,7 +34,14 @@ public class BookingService(IBookingRepository bookingRepository, IMachineReposi
 
         await bookingRepository.CreateBookingAsync(booking);
 
+        booking.Invoice ??= await invoiceService.CreateInvoiceAsync(booking.Id);
+
         return booking;
+    }
+
+    public async Task<Booking?> GetBookingByIdAsync(int id)
+    {
+        return await bookingRepository.GetBookingByIdAsync(id);
     }
 
     private async Task<string?> ValidateBookingAsync(CreateBookingDTO createBookingDTO)

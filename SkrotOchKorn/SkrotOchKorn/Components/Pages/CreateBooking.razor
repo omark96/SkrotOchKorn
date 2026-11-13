@@ -124,8 +124,8 @@ else
         {
             return;
         }
-        int timeBooked = end.Hour - start.Hour;
-        bookingTotalPrice = timeBooked * machine.PricePerHour;
+        
+        bookingTotalPrice = MachineService.CalculateTotalPrice(machine, start, end);
 
         BookingDTO.Start = start;
         BookingDTO.End = end;
@@ -138,12 +138,7 @@ else
         try
         {
             Booking booking = await BookingService.CreateAsync(BookingDTO);
-            Navigation.NavigateTo(Navigation.GetUriWithQueryParameters("booking-confirmation",
-            new Dictionary<string, object?>
-                {
-                    ["bookingId"] = booking.Id
-                })
-            );
+            Navigation.NavigateTo($"/booking-confirmation/{booking.Id}");
         }
         catch(ValidationException e)
         {

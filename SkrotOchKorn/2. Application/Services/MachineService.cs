@@ -7,6 +7,12 @@ namespace Application.Services;
 
 public class MachineService(IMachineRepository machineRepository) : IMachineService
 {
+    public decimal CalculateTotalPrice(Machine machine, DateTime start, DateTime end)
+    {
+        int timeBooked = end.Hour - start.Hour;
+        return timeBooked * machine.PricePerHour;
+    }
+
     public async Task<List<Machine>> GetAllAsync()
     {
         return await machineRepository.GetAllAsync();

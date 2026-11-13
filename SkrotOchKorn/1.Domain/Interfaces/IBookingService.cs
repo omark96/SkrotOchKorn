@@ -6,4 +6,5 @@ namespace Domain.Interfaces;
 public interface IBookingService
 {
     Task<Booking> CreateAsync(CreateBookingDTO createBookingDTO);
+    Task<Booking?> GetBookingByIdAsync(int id);
 }
