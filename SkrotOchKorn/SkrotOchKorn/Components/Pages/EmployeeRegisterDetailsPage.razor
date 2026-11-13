@@ -1,11 +1,13 @@
 ﻿@page "/employee-register-details/{EmployeeId:int}"
+@attribute [Authorize(Roles = "Admin")]
 @using Domain.Entities
 @using Domain.Interfaces
+@using Microsoft.AspNetCore.Authorization
 
 
 @inject IEmployeeService EmployeeService
 
-<h3 class="text-center">Employee Register Details</h3>
+<h3 class="text-center m-3">Employee Register Details</h3>
 
 
 @if (isLoading)
