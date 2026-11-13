@@ -2,17 +2,17 @@
 using Domain.Interfaces;
 using Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
+using System.Numerics;
 using Microsoft.IdentityModel.Tokens;
 
 namespace Infrastructure.Repositories;
 
 public class EmployeeRepository(ApplicationDbContext context) : IEmployeeRepository
 {
+   
     public async Task<bool> EmployeeNumberExists(string employeeNumber)
     {
-        return await context.Employees
-            .Select(e => e.EmployeeNumber == employeeNumber)
-            .AnyAsync();
+        return await context.Employees.AnyAsync(e => e.EmployeeNumber == employeeNumber);
     }
 
     public async Task<List<Employee>> GetAllWithBookingsAsync()
@@ -50,4 +50,67 @@ public class EmployeeRepository(ApplicationDbContext context) : IEmployeeReposit
             .FirstOrDefaultAsync(e => e.Id == employeeId);
 
     }
+
+    public async Task<bool> SsnExistsAsync(string ssn, int excludeEmployeeId = 0)
+    {
+        return await context.Employees.AnyAsync(e => e.SSN == ssn && e.Id != excludeEmployeeId);
+    }
+
+    public async Task<bool> EmailExistsAsync(string email, int excludeEmployeeId = 0)
+    {
+        return await context.Employees.AnyAsync(e => e.Email == email && e.Id != excludeEmployeeId);
+    }
+
+    public async Task<bool> AddEmployeeAsync(Employee employee)
+    {
+        context.Employees.Add(employee);
+        return await SaveChangesAsync();
+    }
+
+    private async Task<bool> SaveChangesAsync()
+    {
+        try
+        {
+            return await context.SaveChangesAsync() > 0;
+        }
+        catch (DbUpdateException ex)
+        {
+            foreach (var entry in ex.Entries)
+            {
+                entry.State = EntityState.Detached;
+            }
+
+            return false;
+        }
+    }
+
+    public async Task<bool> UpdateEmployeeAsync(Employee employee)
+    {
+        return await SaveChangesAsync();
+    }
+
+    public async Task<bool> DeleteEmployeeAsync(int employeeId)
+    {
+        var employee = await context.Employees
+            .Include(e => e.Machine)
+            .FirstOrDefaultAsync(e => e.Id == employeeId);
+
+        if (employee == null)
+        {
+            return false;
+        }
+
+        if (employee.Machine != null)
+        {
+            employee.Machine.EmployeeId = null;
+        } 
+
+        context.Employees.Remove(employee);
+        return await SaveChangesAsync();
+
+    }
+
+
+
+
 }

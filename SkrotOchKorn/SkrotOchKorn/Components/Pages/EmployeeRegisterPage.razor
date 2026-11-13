@@ -1,14 +1,27 @@
 ﻿@page "/employee-register"
-@* @attribute [Authorize(Roles = "Admin")]  *@
+@attribute [Authorize(Roles = "Admin")] 
+@rendermode InteractiveServer
 
 @inject IEmployeeService EmployeeService
 
 @using Domain.Entities
 @using Domain.Interfaces
+@using Infrastructure.Data
 @using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Identity
+
+@inject UserManager<ApplicationUser> UserManager
+@inject IJSRuntime JS
 
 
-<h3 class="text-center">Employee Register</h3>
+<h3 class="text-center m-3">Employee Register</h3>
+
+<NavLink class="btn btn-primary" href="/create-employee"> Add new employee </NavLink>
+
+@if (errorMessage != null)
+{
+	<div class="alert alert-danger mt-3">@errorMessage</div>
+}
 
 @if (!employees.Any())
 {
@@ -30,13 +43,16 @@ else
 			{
 		
 				<tr>
-					<td>@employee.Name</td>
+					<td>
+						<NavLink href="@($"/employee-register-details/{employee.Id}")">@employee.Name</NavLink>
+					</td>
 					<td>@employee.SSN</td>
 					<td>@employee.Email</td>
 					<td>@employee.PhoneNumber</td>
 					<td>@employee.EmployeeNumber</td>
 					<td>
-						<NavLink href="@($"/employee-register-details/{employee.Id}")">Details</NavLink>
+						<NavLink class="btn btn-secondary" href="@($"/edit-employee/{employee.Id}")">Edit</NavLink>
+						<button class="btn btn-secondary" @onclick="() => DeleteEmployee(employee)">Delete</button>
 					</td>
 				</tr>
 		
@@ -48,9 +64,50 @@ else
 @code {
 
 	private List<Employee> employees = new();
+	private string? errorMessage;
 
 	protected override async Task OnInitializedAsync()
 	{
+		employees = await EmployeeService.GetAllEmployeesAsync();
+
+	}
+
+
+	private async Task DeleteEmployee(Employee employee)
+	{
+		errorMessage = null;
+
+		var confirmed = await JS.InvokeAsync<bool>("confirm",
+		$"Delete {employee.Name}? This also removes their login account.");
+
+		if (!confirmed)
+		{
+			return;
+		}
+
+		var userId = employee.UserId;
+
+		var deleted = await EmployeeService.DeleteEmployeeAsync(employee.Id);
+
+
+		if (!deleted)
+		{
+			errorMessage = "Could not delete employee.";
+			return;
+		}
+
+		var user = await UserManager.FindByIdAsync(userId);
+
+		if (user != null)
+		{
+			var result = await UserManager.DeleteAsync(user);
+
+			if (!result.Succeeded)
+			{
+				errorMessage = "Employee was deleted, but the login account could not be removed.";
+			}
+		}
+
 		employees = await EmployeeService.GetAllEmployeesAsync();
 
 	}

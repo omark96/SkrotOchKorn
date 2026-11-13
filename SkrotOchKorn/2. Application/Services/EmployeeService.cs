@@ -1,4 +1,5 @@
-﻿using Domain.Entities;
+﻿using Domain;
+using Domain.Entities;
 using Domain.Interfaces;
 
 namespace Application.Services;
@@ -37,4 +38,72 @@ public class EmployeeService(IEmployeeRepository employeeRepository) : IEmployee
     {
         return await employeeRepository.GetEmployeeByIdAsync(employeeId);
     }
+
+    public async Task<bool> EmailExistsAsync(string email, int excludeEmployeeId = 0)
+    {
+        return await employeeRepository.EmailExistsAsync(email, excludeEmployeeId);
+    }
+
+    public async Task<bool> SsnExistsAsync(string ssn, int excludeEmployeeId = 0)
+    {
+        return await employeeRepository.SsnExistsAsync(ssn, excludeEmployeeId);
+    }
+
+
+    public async Task<bool> CreateEmployeeAsync(CreateEmployeeDto dto)
+    {
+        if(await employeeRepository.SsnExistsAsync(dto.SSN))
+        {
+            return false;
+        }
+
+
+        var employee = new Employee
+        {
+            Name = dto.Name,
+            SSN = dto.SSN,
+            Email = dto.Email,
+            PhoneNumber = dto.PhoneNumber,
+            EmploymentDate = dto.EmploymentDate,
+            TitleId = dto.TitleId,
+            EmploymentTypeId = dto.EmploymentTypeId,
+            UserId = dto.UserId,
+            EmployeeNumber = await NewEmployeeNumber()
+        };
+
+
+        return await employeeRepository.AddEmployeeAsync(employee);
+
+    }
+
+    public async Task<bool> UpdateEmployeeAsync(UpdateEmployeeDto dto)
+    {
+        if (await employeeRepository.SsnExistsAsync(dto.SSN, dto.Id))
+        {
+            return false;
+        }
+
+        var employee = await employeeRepository.GetEmployeeByIdAsync(dto.Id);
+        if(employee == null)
+        {
+            return false;
+        }
+
+        employee.Name = dto.Name;
+        employee.SSN = dto.SSN;
+        employee.Email = dto.Email;
+        employee.PhoneNumber = dto.PhoneNumber;
+        employee.EmploymentDate = dto.EmploymentDate;
+        employee.TitleId = dto.TitleId;
+        employee.EmploymentTypeId = dto.EmploymentTypeId;
+
+        return await employeeRepository.UpdateEmployeeAsync(employee);
+
+    }
+
+    public async Task<bool> DeleteEmployeeAsync(int employeeId)
+    {
+        return await employeeRepository.DeleteEmployeeAsync(employeeId);
+    }
+
 }
