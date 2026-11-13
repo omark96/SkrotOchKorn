@@ -20,7 +20,7 @@
 
 <EditForm Model="@newEmployee" OnValidSubmit="CreateNewEmployee" FormName="CreateEmployeeForm">
 	<DataAnnotationsValidator/>
-	<ValidationSummary/>
+	
 
 	@if(errorMessage != null)
 	{
@@ -30,24 +30,31 @@
 
 	<label class="form-label">Name:</label>
 	<InputText class="form-control" @bind-Value="newEmployee.Name"/>
+	<ValidationMessage For="() => newEmployee.Name" />
 
 	<label class="form-label">SSN:</label>
 	<InputText class="form-control" @bind-Value="newEmployee.SSN"/>
+	<ValidationMessage For="() => newEmployee.SSN" />
 
 	<label class="form-label">Email:</label>
 	<InputText class="form-control" @bind-Value="newEmployee.Email"/>
+	<ValidationMessage For="() => newEmployee.Email" />
 
 	<label class="form-label">Password:</label>
 	<InputText type="password" class="form-control" @bind-Value="newEmployee.Password" autocomplete="new-password" />
+	<ValidationMessage For="() => newEmployee.Password" />
 
 	<label class="form-label">Confirm password:</label>
 	<InputText type="password" class="form-control" @bind-Value="newEmployee.ConfirmPassword" autocomplete="new-password" />
+	<ValidationMessage For="() => newEmployee.ConfirmPassword" />
 
 	<label class="form-label">Phonenumber:</label>
 	<InputText class="form-control" @bind-Value="newEmployee.PhoneNumber"/>
+	<ValidationMessage For="() => newEmployee.PhoneNumber" />
 
 	<label class="form-label">EmploymentDate:</label>
 	<InputDate class="form-control mb-3" @bind-Value="newEmployee.EmploymentDate" />
+	<ValidationMessage For="() => newEmployee.EmploymentDate" />
 
 	<InputSelect class="form-control mb-3" @bind-Value="newEmployee.TitleId">
 		<option value="0"> - Select title - </option>
@@ -57,6 +64,7 @@
 			<option value="@title.Id">@title.Name</option>
 		}
 	</InputSelect>
+	<ValidationMessage For="() => newEmployee.TitleId" />
 
 	<InputSelect class="form-control mb-3" @bind-Value="newEmployee.EmploymentTypeId">
 		<option value="0"> - Select employment type - </option>
@@ -66,6 +74,7 @@
 		}
 
 	</InputSelect>
+	<ValidationMessage For="() => newEmployee.EmploymentTypeId" />
 
 	<button class="btn btn-primary mb-3" type="submit">Create employee</button>
 

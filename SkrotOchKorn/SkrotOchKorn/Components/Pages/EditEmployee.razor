@@ -30,7 +30,7 @@ else
 {
 	<EditForm Model="@employeeEdit" OnValidSubmit="@SaveEditedEmployee" FormName="EditForm">
 		<DataAnnotationsValidator/>
-		<ValidationSummary/>
+		
 
 		@if (errorMessage != null)
 		{
@@ -40,18 +40,23 @@ else
 
 		<label class="form-label">Name:</label>
 		<InputText class="form-control" @bind-Value="employeeEdit.Name"></InputText>
+		<ValidationMessage For="() => employeeEdit.Name" />
 
 		<label class="form-label">SSN:</label>
 		<InputText class="form-control" @bind-Value="employeeEdit.SSN"></InputText>
+		<ValidationMessage For="() => employeeEdit.SSN" />
 
 		<label class="form-label">Email:</label>
 		<InputText class="form-control" @bind-Value="employeeEdit.Email" />
+		<ValidationMessage For="() => employeeEdit.Email" />
 
 		<label class="form-label">Phone number:</label>
 		<InputText class="form-control" @bind-Value="employeeEdit.PhoneNumber" />
+		<ValidationMessage For="() => employeeEdit.PhoneNumber" />
 
 		<label class="form-label">Employment date:</label>
 		<InputDate class="form-control" @bind-Value="employeeEdit.EmploymentDate" />
+		<ValidationMessage For="() => employeeEdit.EmploymentDate" />
 
 		<label class="form-label">Title:</label>
 		<InputSelect class="form-control" @bind-Value="employeeEdit.TitleId">
@@ -61,6 +66,7 @@ else
 				<option value="@title.Id">@title.Name</option>
 			}
 		</InputSelect>
+		<ValidationMessage For="() => employeeEdit.TitleId" />
 
 		<label class="form-label">Employment type:</label>
 		<InputSelect class="form-control" @bind-Value="employeeEdit.EmploymentTypeId">
@@ -70,6 +76,7 @@ else
 				<option value="@employmentType.Id">@employmentType.Name</option>
 			}
 		</InputSelect>
+		<ValidationMessage For="() => employeeEdit.EmploymentTypeId" />
 
 		<button class="btn btn-primary mt-3" type="submit">Save changes</button>
 		<NavLink class="btn btn-secondary mt-3" href="/employee-register">Cancel</NavLink>
