@@ -11,6 +11,7 @@ public interface IMachineService
     Task<List<MachineHoursMachineDTO>> GetAllMachineDataAsync(DateTime startDate, DateTime endDate);
     Task<List<Machine>> GetAllWithBookingsAndCustomersAsync();
     Task<Machine?> GetByIdAsync(int id);
+    decimal CalculateTotalPrice(Machine machine, DateTime start, DateTime end);
     Task<Machine?> GetByIdWithBookingAndCustomersAsync(int id);
     Task UpdateAsync(string name, decimal pph, int id);
 }

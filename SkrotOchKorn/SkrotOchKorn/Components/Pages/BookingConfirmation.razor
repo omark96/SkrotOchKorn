@@ -1,0 +1,112 @@
+﻿@page "/booking-confirmation/{Id:int}"
+@using Domain.Entities
+@using Domain.Interfaces
+@using Microsoft.AspNetCore.Authorization
+
+@attribute [Authorize(Roles = "Customer")]
+
+@inject IBookingService BookingService
+@inject IMachineService MachineService
+@rendermode InteractiveServer
+@if(booking is not null)
+{
+    <div class="booking-card card mt-5 w-100 shadow m-auto">
+        <div class="card-body">
+            <div class="d-flex align-items-center justify-content-center gap-2 text-success mb-4">
+                <i class="bi bi-check-circle-fill fs-2"></i>
+                <h4 class="mb-0">Booking confirmed!</h4>
+            </div>
+            <div class="row mb-4">
+                <div class="col">
+                    <div class="border rounded p-3">
+                        <div class="d-flex gap-2">
+                            <i class="bi bi-gear-wide-connected"></i>
+                            <p class="text-muted">Machine</p>
+                        </div>
+                        <p class="fs-4 fw-semibold">@booking.Machine.Name</p>
+                    </div>
+                </div>
+            </div>
+            <div class="row gx-3 mb-4">
+                <div class="col">
+                    <div class="border rounded p-3">
+                        <div class="d-flex gap-2">
+                            <i class="bi bi-calendar-week"></i>
+                            <p class="text-muted">Date</p>
+                        </div>
+                        <p class="fs-4 fw-semibold mb-0">@booking.StartTime.ToShortDateString()</p>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="border rounded p-3">
+                        <div class="d-flex gap-2">
+                            <i class="bi bi-clock"></i>
+                            <p class="text-muted">Time</p>
+                        </div>
+                            <p class="fs-4 fw-semibold mb-0">@booking.StartTime.ToShortTimeString() - @booking.EndTime.ToShortTimeString()</p>
+                    </div>
+                </div>
+            </div>
+            <div class="row mb-4">
+                <div class="col">
+                    <div class="border rounded p-3">
+                        <div class="d-flex gap-2">
+                            <i class="bi bi-wallet"></i>
+                            <p class="text-muted">Address</p>
+                        </div>
+                        <p class="fs-4 fw-semibold">@booking.Address</p>
+                    </div>
+                </div>
+            </div>
+            <div class="row mb-4">
+                <div class="col">
+                    <div class="border rounded p-3">
+                        <div class="d-flex gap-2">
+                            <i class="bi bi-wallet"></i>
+                            <p class="text-muted">Total</p>
+                        </div>
+                        <p class="fs-4 fw-semibold">@bookingTotalPrice.ToString("0.00") SEK</p>
+                    </div>
+                </div>
+            </div>
+            <div class="row mb-4">
+                <div class="col">
+                    <a href="/invoices/@invoiceId" class="btn btn-primary col-12 fs-4">Invoice</a>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <p>No booking found!</p>
+}
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private Booking? booking;
+    private decimal bookingTotalPrice;
+    private int invoiceId;
+
+    protected override async Task OnInitializedAsync()
+    {
+        booking = await BookingService.GetBookingByIdAsync(Id);
+
+        var machine = await MachineService.GetByIdAsync(booking.MachineId);
+
+        if(machine is null)
+        {
+            return;
+        }
+
+        bookingTotalPrice = MachineService.CalculateTotalPrice(machine, booking.StartTime, booking.EndTime);
+
+        if(booking.Invoice is not null)
+        {
+            invoiceId = booking.Invoice.Id;
+        }
+
+    }
+}
