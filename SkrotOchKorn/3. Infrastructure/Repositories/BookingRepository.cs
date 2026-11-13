@@ -2,6 +2,10 @@
 using Domain.Interfaces;
 using Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
+using System.Text;
 
 namespace Infrastructure.Repositories;
 
@@ -21,5 +25,11 @@ public class BookingRepository(ApplicationDbContext context) : IBookingRepositor
             b.StartTime < end &&
             start < b.EndTime)
             .AnyAsync();
+    }
+    public async Task<Booking?> GetByIdWithInvoiceAsync(int id)
+    {
+        return await context.Bookings
+            .Include(b => b.Invoice)
+            .FirstOrDefaultAsync(b => b.Id == id);
     }
 }
