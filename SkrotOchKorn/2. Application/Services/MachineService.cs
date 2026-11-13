@@ -1,4 +1,5 @@
-﻿using Domain.Entities;
+﻿using Domain.DTOs;
+using Domain.Entities;
 using Domain.Interfaces;
 using Domain.ViewModels;
 
@@ -11,9 +12,54 @@ public class MachineService(IMachineRepository machineRepository) : IMachineServ
         return await machineRepository.GetAllAsync();
     }
 
-    public async Task<Machine?> GetByIdAsync(int id)
+    public async Task<List<Machine>> GetAllWithBookingsAndCustomersAsync()
     {
-        return await machineRepository.GetByIdAsync(id);
+        return await machineRepository.GetAllWithBookingsAndCustomersAsync();
+    }
+
+    public async Task<List<MachineHoursMachineDTO>> GetAllMachineDataAsync(DateTime startDate, DateTime endDate)
+    {
+        var machines = await machineRepository.GetAllWithBookingsAndCustomersAsync();
+
+        List<MachineHoursMachineDTO> machineDTOs = [];
+
+        foreach(var machine in machines)
+        {
+            MachineHoursMachineDTO machineDto = new();
+
+            foreach(var booking in machine.Bookings)
+            {
+                MachineHoursCustomerDTO customerDto = new()
+                {
+                    Id = booking.Customer.Id,
+                    Name = booking.Customer.Name
+                };
+
+                MachineHoursBookingDTO bookingDto = new()
+                {
+                    Id = booking.Id,
+                    Customer = customerDto,
+                    StartTime = booking.StartTime,
+                    EndTime = booking.EndTime
+                };
+
+                if(bookingDto.StartTime > startDate && bookingDto.StartTime < endDate)
+                {
+                    machineDto.Bookings.Add(bookingDto);
+                    machineDto.Id = machine.Id;
+                    machineDto.Name = machine.Name;
+                    machineDto.PricePerHour = machine.PricePerHour;
+                }
+
+            }
+            
+            if(machineDto.Bookings.Count > 0)
+            {
+                machineDTOs.Add(machineDto);
+            }
+        }
+
+        return machineDTOs;
     }
 
     public async Task<List<BookingGridMachineVM>> GetDailyBookingsAsync(DateOnly selectedDate)
@@ -59,5 +105,20 @@ public class MachineService(IMachineRepository machineRepository) : IMachineServ
         }
 
         return machineDTOs;
+    }
+
+    public async Task<Machine?> GetByIdAsync(int id)
+    {
+        return await machineRepository.GetByIdAsync(id);
+    }
+
+    public async Task UpdateAsync(string name, decimal pph, int id)
+    {
+        await machineRepository.UpdateAsync(name, pph, id);
+    }
+
+    public async Task<Machine?> GetByIdWithBookingAndCustomersAsync(int id)
+    {
+        return await machineRepository.GetByIdWithBookingAndCustomersAsync(id);
     }
 }

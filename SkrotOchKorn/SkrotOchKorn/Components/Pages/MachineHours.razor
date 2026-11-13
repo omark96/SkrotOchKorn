@@ -1,0 +1,127 @@
+﻿@page "/machine-hours"
+@using Domain.Interfaces
+@using Domain.DTOs
+@rendermode InteractiveServer
+@inject IMachineService machineService
+
+<div class="mx-auto border d-flex flex-column align-items-center my-3 p-2" style="max-width: 450px;">
+	<div class="d-flex justify-content-center align-items-center gap-4">
+		<div class="d-flex align-items-center gap-2">
+			<label for="startDate" class="fw-semibold mb-0">From</label>
+			<input id="startDate" type="date" class="form-control" @bind="startDate" @bind:after="FetchMachinesAsync" />
+		</div>
+		<div class="d-flex align-items-center gap-2">
+			<label for="endDate" class="fw-semibold mb-0">To</label>
+			<input id="endDate" type="date" class="form-control" @bind="endDate" @bind:after="FetchMachinesAsync" />
+		</div>
+	</div>
+	<input class="form-control mt-2 mx-auto" placeholder="Search by name" style="max-width: 450px" @bind="searchTerm" @bind:event="oninput" />
+</div>
+
+@if(Machines != null)
+{
+	@foreach(var machine in GetFilteredMachineDtos())
+	{
+		<div class="table-container shadow border p-2 mb-4">
+			<div class="mb-4 fs-4">
+				<a href="machine-details/@machine.Id">@machine.Name #@machine.Id</a>
+			</div>
+			<table class="table table-bordered table-striped table-hover" style="table-layout: fixed; width: 100%">
+				<thead>
+					<tr>
+						<th>Customer</th>
+						<th>Start time</th>
+						<th>End time</th>
+						<th>Hours</th>
+						<th>Earned</th>
+					</tr>
+				</thead>
+				<tbody>
+
+					@foreach(var booking in machine.Bookings)
+					{
+						<tr>
+							<td>@booking.Customer.Name</td>
+							<td>@booking.StartTime</td>
+							<td>@booking.EndTime</td>
+							<td>@((booking.EndTime - @booking.StartTime).TotalHours)</td>
+							<td>@((machine.PricePerHour * (decimal)(booking.EndTime - booking.StartTime).TotalHours).ToString("F0")) sek</td>
+						</tr>
+					}
+					<tr>
+						<th>Total</th>
+						<td>-</td>
+						<td>-</td>
+						<th>@(CalculateTotalHours(machine.Bookings))</th>
+						<th>@(CalculateTotalSek(machine, machine.Bookings).ToString("F0")) sek</th>
+					</tr>
+				</tbody>
+			
+			</table>
+		</div>
+	}
+}
+
+@code {
+	private DateTime startDate { get; set; } = DateTime.UtcNow;
+	private DateTime endDate { get; set; } = DateTime.UtcNow.AddDays(30);
+	public List<MachineHoursMachineDTO> Machines { get; set; }
+	public string searchTerm = "";
+
+	protected override async Task OnInitializedAsync()
+	{
+		Machines = await machineService.GetAllMachineDataAsync(startDate, endDate);
+	}
+
+	private async Task FetchMachinesAsync()
+	{
+		Machines = await machineService.GetAllMachineDataAsync(startDate, endDate);
+	}
+
+	private List<MachineHoursMachineDTO> GetFilteredMachineDtos()
+	{
+		if (Machines is null)
+			return [];
+
+		if (string.IsNullOrWhiteSpace(searchTerm))
+			return Machines;
+
+		var results = new List<MachineHoursMachineDTO>();
+
+		foreach(var machine in Machines)
+		{
+			var nameMatch = machine.Name.Contains(searchTerm, StringComparison.OrdinalIgnoreCase);
+			if (nameMatch)
+			{
+				results.Add(machine);
+			}
+		}
+
+		return results;
+	}
+
+	private decimal CalculateTotalSek(MachineHoursMachineDTO machine, List<MachineHoursBookingDTO> bookings)
+	{
+		decimal totalEarnings = 0;
+
+		foreach(var booking in bookings)
+		{
+			totalEarnings += (machine.PricePerHour*(decimal)(booking.EndTime - booking.StartTime).TotalHours);
+		}
+
+		return totalEarnings;
+
+	}
+
+	private double CalculateTotalHours(List<MachineHoursBookingDTO> bookings) 
+	{
+		double totalHours = 0;
+
+		foreach(var booking in bookings)
+		{
+			totalHours += (booking.EndTime - booking.StartTime).TotalHours;
+		}
+
+		return totalHours;
+	}
+}
