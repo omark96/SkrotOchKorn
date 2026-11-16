@@ -23,6 +23,8 @@ namespace Domain.Entities
         public int EmploymentTypeId { get; set; }
         public EmploymentType EmploymentType { get; set; }
 
+        public PayrollDetail PayrollDetail { get; set; }
+
         public Machine? Machine { get; set; } = null!;
     }
 }
