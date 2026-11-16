@@ -218,6 +218,35 @@ namespace Infrastructure.Migrations
                     b.ToTable("Machines");
                 });
 
+            modelBuilder.Entity("Domain.Entities.PayrollDetail", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("BankAccount")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("EmployeeId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Salary")
+                        .HasColumnType("Money");
+
+                    b.Property<decimal>("TaxRate")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EmployeeId")
+                        .IsUnique();
+
+                    b.ToTable("PayrollDetails");
+                });
+
             modelBuilder.Entity("Domain.Entities.Title", b =>
                 {
                     b.Property<int>("Id")
@@ -523,6 +552,17 @@ namespace Infrastructure.Migrations
                     b.Navigation("Employee");
                 });
 
+            modelBuilder.Entity("Domain.Entities.PayrollDetail", b =>
+                {
+                    b.HasOne("Domain.Entities.Employee", "Employee")
+                        .WithOne("PayrollDetail")
+                        .HasForeignKey("Domain.Entities.PayrollDetail", "EmployeeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Employee");
+                });
+
             modelBuilder.Entity("Infrastructure.Data.ApplicationUser", b =>
                 {
                     b.HasOne("Domain.Entities.Customer", "Customer")
@@ -654,6 +694,9 @@ namespace Infrastructure.Migrations
             modelBuilder.Entity("Domain.Entities.Employee", b =>
                 {
                     b.Navigation("Machine");
+
+                    b.Navigation("PayrollDetail")
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Domain.Entities.Machine", b =>

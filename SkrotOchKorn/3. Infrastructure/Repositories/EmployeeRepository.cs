@@ -47,6 +47,7 @@ public class EmployeeRepository(ApplicationDbContext context) : IEmployeeReposit
         return await context.Employees
             .Include(e => e.EmploymentType)
             .Include(e => e.Title)
+            .Include(e => e.PayrollDetail)
             .FirstOrDefaultAsync(e => e.Id == employeeId);
 
     }

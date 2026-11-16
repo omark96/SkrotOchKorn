@@ -238,7 +238,14 @@ public class DatabaseSeeder
             .RuleFor(e => e.UserId, f => users[employeeId].Id)
             .RuleFor(e => e.EmployeeNumber, f => employeeNumbers[employeeId++])
             .RuleFor(e => e.Title, f => f.PickRandom(titles))
-            .RuleFor(e => e.EmploymentType, f => f.PickRandom(employmentTypes));
+            .RuleFor(e => e.EmploymentType, f => f.PickRandom(employmentTypes))
+            .RuleFor(e => e.PayrollDetail, f => new PayrollDetail()
+            {
+                Salary = f.Random.Number(18000, 25000),
+                BankAccount = f.Finance.Account(),
+                TaxRate = 0.32m
+            });
+            
 
         List<Employee> employees = employeeGenerator.Generate(users.Count);
 
