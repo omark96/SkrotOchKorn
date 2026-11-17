@@ -60,18 +60,18 @@ public class DatabaseSeeder
 
         if (!context.Employees.Any())
         {
-            List<ApplicationUser> users = await GenerateUsersAsync(30, "Employee");
-
+            int employeeCount = 30;
             List<string> employeeNumbers = [];
-            for (int i = 0; i < users.Count; i++)
+            for (int i = 0; i < employeeCount; i++)
             {
                 var employeeNumber = await employeeService.NewEmployeeNumber();
                 employeeNumbers.Add(employeeNumber);
             }
             List<Title> titles = await titleService.GetAllAsync();
             List<EmploymentType> employmentTypes = await employmentTypeService.GetAllAsync();
-            var employees = await GenerateEmployeesAsync(users, titles, employmentTypes, employeeNumbers);
-            await context.Employees.AddRangeAsync(employees);
+            var employees = GenerateEmployees(titles, employmentTypes, employeeNumbers);
+            await GenerateUsersForEmployees(employees);
+            await context.AddRangeAsync(employees);
             await context.SaveChangesAsync();
         }
 
@@ -192,6 +192,32 @@ public class DatabaseSeeder
         return users;
     }
 
+    public async Task GenerateUsersForEmployees(List<Employee> employees)
+    {
+        foreach (var employee in employees)
+        {
+            ApplicationUser user = new()
+            {
+                Email = employee.Email,
+                UserName = employee.Email,
+                EmailConfirmed = true
+            };
+
+            await userManager.CreateAsync(user, "Test123!");
+            string role;
+            if (employee.Title.Name == "CEO" || employee.Title.Name == "Administrator")
+            {
+                role = "Admin";
+            }
+            else
+            {
+                role = "Employee";
+            }
+            await userManager.AddToRoleAsync(user, role);
+            employee.UserId = user.Id;
+        }
+    }
+
     public List<Title> GenerateTitles()
     {
         List<string> titleNames = ["Machine Operator", "Administrator", "CEO"];
@@ -225,30 +251,43 @@ public class DatabaseSeeder
         return employmentTypes;
     }
 
-    public async Task<List<Employee>> GenerateEmployeesAsync(List<ApplicationUser> users, List<Title> titles, List<EmploymentType> employmentTypes, List<string> employeeNumbers)
+    public List<Employee> GenerateEmployees(List<Title> titles, List<EmploymentType> employmentTypes, List<string> employeeNumbers)
     {
         int employeeId = 0;
 
         var employeeGenerator = new Faker<Employee>()
-            .RuleFor(e => e.Name, f => f.Name.FullName())
+            .RuleFor(e => e.Name, f => f.Person.FullName)
             .RuleFor(e => e.SSN, f => f.Person.Personnummer())
             .RuleFor(e => e.PhoneNumber, f => f.Phone.PhoneNumber())
             .RuleFor(e => e.EmploymentDate, f => f.Date.Past(5))
-            .RuleFor(e => e.Email, f => users[employeeId].Email)
-            .RuleFor(e => e.UserId, f => users[employeeId].Id)
-            .RuleFor(e => e.EmployeeNumber, f => employeeNumbers[employeeId++])
-            .RuleFor(e => e.Title, f => f.PickRandom(titles))
+            .RuleFor(e => e.Email, f => f.Internet.Email(f.Person.FirstName, f.Person.LastName, uniqueSuffix: employeeId.ToString()))
+            .RuleFor(e => e.EmployeeNumber, f => employeeNumbers[employeeId])
             .RuleFor(e => e.EmploymentType, f => f.PickRandom(employmentTypes))
             .RuleFor(e => e.PayrollDetail, f => new PayrollDetail()
             {
                 Salary = f.Random.Number(18000, 25000),
                 BankAccount = f.Finance.Account(),
                 TaxRate = 0.32m
+            })
+            .FinishWith((e, f) =>
+            {
+                employeeId++;
             });
-            
 
-        List<Employee> employees = employeeGenerator.Generate(users.Count);
 
+        Employee ceo = employeeGenerator
+            .RuleFor(e => e.Title, f => titles.Find(t => t.Name == "CEO"))
+            .Generate();
+
+        List<Employee> administrators = employeeGenerator
+            .RuleFor(e => e.Title, f => titles.Find(t => t.Name == "Administrator"))
+            .Generate(5);
+
+        List<Employee> machineOperators = employeeGenerator
+            .RuleFor(e => e.Title, f => titles.Find(t => t.Name == "Machine Operator"))
+            .Generate(employeeNumbers.Count - employeeId);
+
+        List<Employee> employees = [ceo, .. administrators, .. machineOperators];
         return employees;
     }
 
