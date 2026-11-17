@@ -1,10 +1,15 @@
 ﻿@page "/invoices/{id:int}"
 @using Domain.DTOs
 @using Domain.Interfaces
+@using Infrastructure.Data
 @using Microsoft.AspNetCore.Authorization
-@attribute [Authorize(Roles = "Admin, Employee")]
+@using Microsoft.AspNetCore.Identity
+@attribute [Authorize(Roles = "Admin, Employee, Customer")]
 
 @inject IInvoiceService InvoiceService
+@inject AuthenticationStateProvider AuthStateProvider
+@inject UserManager<ApplicationUser> UserManager
+@inject NavigationManager Nav
 
 <PageTitle>Invoice</PageTitle>
 
@@ -107,6 +112,27 @@ else
     protected override async Task OnInitializedAsync()
     {
         invoice = await InvoiceService.GetInvoiceWithDetailsAsync(Id);
-        notFound = invoice is null;
+
+        if (invoice is null)
+        {
+            notFound = true;
+            return;
+        }
+
+        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        var principal = authState.User;
+        var user = await UserManager.GetUserAsync(principal);
+        if (user is null)
+        {
+            Nav.NavigateTo("/Account/AccessDenied");
+            return;
+        }
+
+        var customer = user.Customer;
+        if (customer is null || customer.CustomerNumber != invoice.CustomerNumber)
+        {
+            Nav.NavigateTo("/Account/AccessDenied");
+            return;
+        }
     }
 }
