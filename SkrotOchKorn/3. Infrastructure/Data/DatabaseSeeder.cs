@@ -236,7 +236,7 @@ public class DatabaseSeeder
 
     public List<EmploymentType> GenerateEmploymentTypes()
     {
-        List<string> employmentTypeNames = ["Permanent employment", "Hourly Employment"];
+        List<string> employmentTypeNames = ["Permanent Employment", "Hourly Employment"];
 
         List<EmploymentType> employmentTypes = [];
 
