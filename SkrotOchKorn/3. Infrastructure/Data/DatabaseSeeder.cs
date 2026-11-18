@@ -60,6 +60,10 @@ public class DatabaseSeeder
 
         if (!context.Employees.Any())
         {
+            string password = "Test123!";
+
+            await GenerateUserAsync("admin@example.com", password, "Admin");
+
             int employeeCount = 30;
             List<string> employeeNumbers = [];
             for (int i = 0; i < employeeCount; i++)
@@ -71,21 +75,28 @@ public class DatabaseSeeder
             List<EmploymentType> employmentTypes = await employmentTypeService.GetAllAsync();
             var employees = GenerateEmployees(titles, employmentTypes, employeeNumbers);
             await GenerateUsersForEmployeesAsync(employees);
+
+
             await context.AddRangeAsync(employees);
             await context.SaveChangesAsync();
         }
 
         if (!context.Customers.Any())
         {
-            List<ApplicationUser> users = await GenerateUsersAsync(70, "Customer");
-
+            int customerCount = 50;
             List<string> customerNumbers = [];
-            for (int i = 0; i < users.Count; i++)
+            for (int i = 0; i < customerCount; i++)
             {
                 var customerNumber = await customerService.NewCustomerNumber();
                 customerNumbers.Add(customerNumber);
             }
-            var customers = GenerateCustomers(users, customerNumbers);
+            var customers = GenerateCustomers(customerNumbers);
+            await GenerateUsersForCustomersAsync(customers);
+
+
+            var testCustomerNumber = await customerService.NewCustomerNumber();
+
+
             await context.Customers.AddRangeAsync(customers);
             await context.SaveChangesAsync();
         }
@@ -117,45 +128,6 @@ public class DatabaseSeeder
             await context.Bookings.AddRangeAsync(bookings);
             await context.SaveChangesAsync();
         }
-
-        string password = "Test123!";
-
-        await CreateTestUser("admin@example.com", "Admin", password);
-
-        var testUser = await CreateTestUser("customer@example.com", "Customer", password);
-        if (testUser is not null)
-        {
-            var testCustomerNumber = await customerService.NewCustomerNumber();
-            var testCustomer = GenerateCustomers([testUser], [testCustomerNumber]);
-            await context.Customers.AddRangeAsync(testCustomer);
-            await context.SaveChangesAsync();
-        }
-
-
-        //Should the employees also get a generated employee?
-        await CreateTestUser("employee@example.com", "Employee", password);
-    }
-
-    public async Task<ApplicationUser?> CreateTestUser(string testEmail, string role, string password)
-    {
-
-        if (await userManager.FindByEmailAsync(testEmail) is null)
-        {
-            var testUser = new ApplicationUser
-            {
-                UserName = testEmail,
-                Email = testEmail,
-                EmailConfirmed = true,
-            };
-
-            var result = await userManager.CreateAsync(testUser, password);
-            if (result.Succeeded)
-            {
-                await userManager.AddToRoleAsync(testUser, role);
-                return testUser;
-            }
-        }
-        return null;
     }
 
     public async Task GenerateRolesAsync()
@@ -172,24 +144,6 @@ public class DatabaseSeeder
         {
             await roleManager.CreateAsync(new IdentityRole("Employee"));
         }
-    }
-
-    public async Task<List<ApplicationUser>> GenerateUsersAsync(int amount, string role)
-    {
-        var userGenerator = new Faker<ApplicationUser>()
-            .RuleFor(u => u.Email, f => f.Internet.Email())
-            .RuleFor(u => u.UserName, (f, u) => u.Email)
-            .RuleFor(u => u.EmailConfirmed, f => true);
-
-        var users = userGenerator.Generate(amount);
-
-        foreach (var user in users)
-        {
-            await userManager.CreateAsync(user, "Test123!");
-            await userManager.AddToRoleAsync(user, role);
-        }
-
-        return users;
     }
 
     public async Task<string> GenerateUserAsync(string email, string password, string role)
@@ -212,12 +166,6 @@ public class DatabaseSeeder
     {
         foreach (var employee in employees)
         {
-            ApplicationUser user = new()
-            {
-                Email = employee.Email,
-                UserName = employee.Email,
-                EmailConfirmed = true
-            };
             string role;
             if (employee.Title.Name == "CEO" || employee.Title.Name == "Administrator")
             {
@@ -228,6 +176,15 @@ public class DatabaseSeeder
                 role = "Employee";
             }
             employee.UserId = await GenerateUserAsync(employee.Email, "Test123!", role);
+        }
+    }
+
+    public async Task GenerateUsersForCustomersAsync(List<Customer> customers)
+    {
+        foreach (var customer in customers)
+        {
+            string role = "Customer";
+            customer.UserId = await GenerateUserAsync(customer.Email, "Test123!", role);
         }
     }
 
@@ -298,25 +255,54 @@ public class DatabaseSeeder
 
         List<Employee> machineOperators = employeeGenerator
             .RuleFor(e => e.Title, f => titles.Find(t => t.Name == "Machine Operator"))
-            .Generate(employeeNumbers.Count - employeeId);
+            .Generate(employeeNumbers.Count - employeeId - 1);
 
-        List<Employee> employees = [ceo, .. administrators, .. machineOperators];
+        Employee testEmployee = new()
+        {
+            Name = "Employee Testsson",
+            SSN = "198905238604",
+            PhoneNumber = "070 123 45 67",
+            EmploymentDate = new(2026, 01, 01),
+            Email = "employee@example.com",
+            EmployeeNumber = employeeNumbers.Last(),
+            EmploymentType = employmentTypes[0],
+            PayrollDetail = new PayrollDetail()
+            {
+                Salary = 25000,
+                BankAccount = "80080080",
+                TaxRate = 0.32m
+            },
+            Title = titles.Find(t => t.Name == "Machine Operator")
+        };
+
+        List<Employee> employees = [ceo, .. administrators, .. machineOperators, testEmployee];
+
         return employees;
     }
 
-    public List<Customer> GenerateCustomers(List<ApplicationUser> users, List<string> customerNumbers)
+    public List<Customer> GenerateCustomers(List<string> customerNumbers)
     {
         int customerId = 0;
 
         var customerGenerator = new Faker<Customer>()
-            .RuleFor(c => c.Name, f => f.Name.FullName())
+            .RuleFor(c => c.Name, f => f.Person.FullName)
             .RuleFor(c => c.Address, f => f.Address.StreetAddress())
             .RuleFor(c => c.PhoneNumber, f => f.Phone.PhoneNumber())
-            .RuleFor(c => c.Email, f => users[customerId].Email)
-            .RuleFor(c => c.UserId, f => users[customerId].Id)
+            .RuleFor(c => c.Email, f => f.Person.Email)
             .RuleFor(c => c.CustomerNumber, f => customerNumbers[customerId++]);
 
-        List<Customer> customers = customerGenerator.Generate(users.Count);
+        List<Customer> customers = customerGenerator.Generate(customerNumbers.Count - 1);
+
+        var testCustomer = new Customer()
+        {
+            Name = "Customer Testsson",
+            Address = "Testgatan 1",
+            PhoneNumber = "070-123 45 67",
+            Email = "customer@example.com",
+            CustomerNumber = customerNumbers.Last()
+        };
+
+        customers.Add(testCustomer);
 
         return customers;
     }
