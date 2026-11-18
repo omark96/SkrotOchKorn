@@ -1,6 +1,7 @@
 /* CSS for Book component */
 .booking-grid {
     min-width: 900px;
+    max-height: 800px;
 
     .booking-grid__slot:not(.booking-grid__slot--booked):hover {
         background-color: var(--bs-tertiary-bg);
