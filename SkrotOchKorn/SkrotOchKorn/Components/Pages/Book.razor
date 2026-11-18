@@ -53,7 +53,7 @@
     private BookingGridSlotVM? selectedEndSlot;
     private HashSet<BookingGridSlotVM> slotsToHighlight = [];
 
-    private bool datesSelected => selectedStartSlot != null && selectedEndSlot != null;
+    private bool datesSelected => selectedStartSlot != null;
 
     protected override async Task OnInitializedAsync()
     {
@@ -133,15 +133,17 @@
 
     private void GoToBooking()
     {
-        if(selectedStartSlot is null || selectedEndSlot is null)
+        if(selectedStartSlot is null)
         {
             return;
         }
+        var startTime = selectedStartSlot.StartTime;
+        var endTime = selectedEndSlot?.EndTime ?? selectedStartSlot.EndTime;
         Navigation.NavigateTo(Navigation.GetUriWithQueryParameters("create-booking",
         new Dictionary<string, object?>
         {
-            ["start"] = selectedStartSlot.StartTime,
-            ["end"] = selectedEndSlot.EndTime,
+            ["start"] = startTime,
+            ["end"] = endTime,
             ["machineId"] = selectedStartSlot.Machine.Id,
         }));
     }
