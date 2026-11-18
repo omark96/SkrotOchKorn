@@ -24,28 +24,20 @@
 
                     <AuthorizeView Roles="Employee">
                         <Authorized>
-                        <li>
-                            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">Assignments</NavLink>
-                        </li>
+
                         </Authorized>
                     </AuthorizeView>
 
                     <AuthorizeView Roles="Admin">
                         <Authorized>
                             <li>
-                                <NavLink class="nav-link" href="" Match="NavLinkMatch.All">Machines</NavLink>
-                            </li>
-                            <li>
                             <NavLink class="nav-link" href="employee-register" Match="NavLinkMatch.All">Employees</NavLink>
                             </li>
                             <li>
                             <NavLink class="nav-link" href="employee-hours" Match="NavLinkMatch.All">Employee hours</NavLink>
                             </li>
-                        <li>
-                            <NavLink class="nav-link" href="machine-hours" Match="NavLinkMatch.All">Machine hours</NavLink>
-                        </li>
                             <li>
-                                <NavLink class="nav-link" href="" Match="NavLinkMatch.All">Bookings</NavLink>
+                                <NavLink class="nav-link" href="machine-hours" Match="NavLinkMatch.All">Machine hours</NavLink>
                             </li>
                         </Authorized>
                     </AuthorizeView>
