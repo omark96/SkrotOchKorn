@@ -340,7 +340,7 @@ public class DatabaseSeeder
 
         var bookingGenerator = new Faker<Booking>()
             .RuleFor(b => b.StartTime, f => new DateTime(2026, 11, f.Random.Number(1, 30), f.Random.Number(8, 15), 0, 0))
-            .RuleFor(b => b.EndTime, (f, b) => new DateTime(2026, 11, b.StartTime.Day, f.Random.Number(b.StartTime.Hour, 16), 0, 0))
+            .RuleFor(b => b.EndTime, (f, b) => new DateTime(2026, 11, b.StartTime.Day, f.Random.Number(b.StartTime.Hour + 1, 16), 0, 0))
             .RuleFor(b => b.Machine, f => f.PickRandom(machines))
             .RuleFor(b => b.Customer, f => f.PickRandom(customers))
             .RuleFor(b => b.Address, (f, b) => b.Customer.Address)
