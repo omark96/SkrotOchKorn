@@ -70,7 +70,7 @@ public class DatabaseSeeder
             List<Title> titles = await titleService.GetAllAsync();
             List<EmploymentType> employmentTypes = await employmentTypeService.GetAllAsync();
             var employees = GenerateEmployees(titles, employmentTypes, employeeNumbers);
-            await GenerateUsersForEmployees(employees);
+            await GenerateUsersForEmployeesAsync(employees);
             await context.AddRangeAsync(employees);
             await context.SaveChangesAsync();
         }
@@ -192,7 +192,23 @@ public class DatabaseSeeder
         return users;
     }
 
-    public async Task GenerateUsersForEmployees(List<Employee> employees)
+    public async Task<string> GenerateUserAsync(string email, string password, string role)
+    {
+        ApplicationUser user = new()
+        {
+            Email = email,
+            UserName = email,
+            EmailConfirmed = true
+        };
+
+        await userManager.CreateAsync(user, password);
+
+        await userManager.AddToRoleAsync(user, role);
+
+        return user.Id;
+    }
+
+    public async Task GenerateUsersForEmployeesAsync(List<Employee> employees)
     {
         foreach (var employee in employees)
         {
@@ -202,8 +218,6 @@ public class DatabaseSeeder
                 UserName = employee.Email,
                 EmailConfirmed = true
             };
-
-            await userManager.CreateAsync(user, "Test123!");
             string role;
             if (employee.Title.Name == "CEO" || employee.Title.Name == "Administrator")
             {
@@ -213,8 +227,7 @@ public class DatabaseSeeder
             {
                 role = "Employee";
             }
-            await userManager.AddToRoleAsync(user, role);
-            employee.UserId = user.Id;
+            employee.UserId = await GenerateUserAsync(employee.Email, "Test123!", role);
         }
     }
 
