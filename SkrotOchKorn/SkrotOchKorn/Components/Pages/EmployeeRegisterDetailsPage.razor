@@ -38,7 +38,7 @@ else
 					<tr>
 						<td>@employee.Name</td>
 						<td>@employee.EmploymentType.Name</td>
-						<td>@employee.EmploymentDate</td>
+						<td>@employee.EmploymentDate.ToString("yyyy-MM-dd")</td>
 						<td>@employee.Title.Name</td>
 						<td>@employee.PayrollDetail.Salary.ToString("N2")</td>
 						<td>@(employee.PayrollDetail.TaxRate*100)%</td>

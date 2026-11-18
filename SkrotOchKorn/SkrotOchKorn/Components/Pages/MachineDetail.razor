@@ -50,7 +50,7 @@
 					<li class="list-group-item d-flex justify-content-between align-items-start p-3 bg-light">
 						<div class="ms-2 me-auto">
 							<div class="fw-bold">@booking.Customer.Name</div>
-							@booking.StartTime
+							@booking.StartTime.ToString("yyyy-MM-dd HH:mm")
 							<br />
 							Hours: @CalculateHours(booking.EndTime, booking.StartTime)
 						</div>
