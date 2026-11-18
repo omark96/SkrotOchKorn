@@ -57,6 +57,12 @@ public class EmployeeService(IEmployeeRepository employeeRepository) : IEmployee
             return false;
         }
 
+        var payrollDetail = new PayrollDetail()
+        {
+            Salary = dto.Salaray,
+            BankAccount = dto.BankAccount,
+            TaxRate = dto.TaxRate
+        };
 
         var employee = new Employee
         {
@@ -68,6 +74,7 @@ public class EmployeeService(IEmployeeRepository employeeRepository) : IEmployee
             TitleId = dto.TitleId,
             EmploymentTypeId = dto.EmploymentTypeId,
             UserId = dto.UserId,
+            PayrollDetail = payrollDetail,
             EmployeeNumber = await NewEmployeeNumber()
         };
 
