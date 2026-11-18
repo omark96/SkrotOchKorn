@@ -52,14 +52,19 @@ public class EmployeeRepository(ApplicationDbContext context) : IEmployeeReposit
 
     }
 
-    public async Task<bool> SsnExistsAsync(string ssn, int excludeEmployeeId = 0)
+    public async Task<Employee?> GetEmployeeByUserIdAsync (string userId)
     {
-        return await context.Employees.AnyAsync(e => e.SSN == ssn && e.Id != excludeEmployeeId);
+        return await context.Employees.FirstOrDefaultAsync(e => e.UserId == userId);
     }
 
-    public async Task<bool> EmailExistsAsync(string email, int excludeEmployeeId = 0)
+    public async Task<bool> SsnExistsAsync(string ssn)
     {
-        return await context.Employees.AnyAsync(e => e.Email == email && e.Id != excludeEmployeeId);
+        return await context.Employees.AnyAsync(e => e.SSN == ssn );
+    }
+
+    public async Task<bool> EmailExistsAsync(string email)
+    {
+        return await context.Employees.AnyAsync(e => e.Email == email);
     }
 
     public async Task<bool> AddEmployeeAsync(Employee employee)

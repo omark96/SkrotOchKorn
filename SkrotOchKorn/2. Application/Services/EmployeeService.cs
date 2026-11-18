@@ -39,14 +39,19 @@ public class EmployeeService(IEmployeeRepository employeeRepository) : IEmployee
         return await employeeRepository.GetEmployeeByIdAsync(employeeId);
     }
 
-    public async Task<bool> EmailExistsAsync(string email, int excludeEmployeeId = 0)
+    public async Task<Employee?> GetEmployeeByUserIdAsync(string userId)
     {
-        return await employeeRepository.EmailExistsAsync(email, excludeEmployeeId);
+        return await employeeRepository.GetEmployeeByUserIdAsync(userId);
     }
 
-    public async Task<bool> SsnExistsAsync(string ssn, int excludeEmployeeId = 0)
+    public async Task<bool> EmailExistsAsync(string email)
     {
-        return await employeeRepository.SsnExistsAsync(ssn, excludeEmployeeId);
+        return await employeeRepository.EmailExistsAsync(email);
+    }
+
+    public async Task<bool> SsnExistsAsync(string ssn)
+    {
+        return await employeeRepository.SsnExistsAsync(ssn);
     }
 
 
@@ -85,10 +90,6 @@ public class EmployeeService(IEmployeeRepository employeeRepository) : IEmployee
 
     public async Task<bool> UpdateEmployeeAsync(UpdateEmployeeDto dto)
     {
-        if (await employeeRepository.SsnExistsAsync(dto.SSN, dto.Id))
-        {
-            return false;
-        }
 
         var employee = await employeeRepository.GetEmployeeByIdAsync(dto.Id);
         if(employee == null)
@@ -97,8 +98,6 @@ public class EmployeeService(IEmployeeRepository employeeRepository) : IEmployee
         }
 
         employee.Name = dto.Name;
-        employee.SSN = dto.SSN;
-        employee.Email = dto.Email;
         employee.PhoneNumber = dto.PhoneNumber;
         employee.EmploymentDate = dto.EmploymentDate;
         employee.TitleId = dto.TitleId;
