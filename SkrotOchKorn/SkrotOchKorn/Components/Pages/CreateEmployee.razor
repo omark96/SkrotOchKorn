@@ -56,6 +56,18 @@
 	<InputDate class="form-control mb-3" @bind-Value="newEmployee.EmploymentDate" />
 	<ValidationMessage For="() => newEmployee.EmploymentDate" />
 
+	<label class="form-label">Monthly salary:</label>
+	<InputNumber class="form-control mb-3" @bind-Value="newEmployee.Salary" />
+	<ValidationMessage For="() => newEmployee.Salary" />
+
+	<label class="form-label">Bank Account:</label>
+	<InputText class="form-control mb-3" @bind-Value="newEmployee.BankAccount" />
+	<ValidationMessage For="() => newEmployee.BankAccount" />
+
+	<label class="form-label">Tax rate(%):</label>
+	<InputNumber class="form-control mb-3" @bind-Value="newEmployee.TaxRate"></InputNumber>
+	<ValidationMessage For="() => newEmployee.TaxRate" />
+
 	<InputSelect class="form-control mb-3" @bind-Value="newEmployee.TitleId">
 		<option value="0"> - Select title - </option>
 		
@@ -145,6 +157,9 @@
 			EmploymentDate = newEmployee.EmploymentDate,
 			TitleId = newEmployee.TitleId,
 			EmploymentTypeId = newEmployee.EmploymentTypeId,
+			Salaray = newEmployee.Salary,
+			BankAccount = newEmployee.BankAccount,
+			TaxRate = newEmployee.TaxRate/100,
 			UserId = user.Id
 		};
 
@@ -182,7 +197,18 @@
 		[StringLength(20)]
 		public string PhoneNumber { get; set; } = "";
 
-		
+		[Required(ErrorMessage = "Bank account is required.")]
+		[RegularExpression(@"^\d{8}$", ErrorMessage = "Bank account must be exactly 8 characters")]
+		public string BankAccount { get; set; }
+
+		[Required(ErrorMessage = "Salary is required.")]
+		[Range(0, (double)decimal.MaxValue, ErrorMessage = "Salary cannot be negative.")]
+		public decimal Salary { get; set; }
+
+		[Required(ErrorMessage = "Tax rate is required")]
+		[Range(0.1, 100, ErrorMessage = "Tax rate be zero and cannot exceed 100%")]
+		public decimal TaxRate { get; set; } = 32m;
+
 		public DateTime EmploymentDate { get; set; } = DateTime.Today;
 
 		[Range(1, int.MaxValue, ErrorMessage = "Select a title.")]

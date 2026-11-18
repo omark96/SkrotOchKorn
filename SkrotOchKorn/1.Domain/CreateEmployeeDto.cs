@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Domain
+﻿namespace Domain
 {
     public class CreateEmployeeDto
     {
@@ -14,5 +10,8 @@ namespace Domain
         public int TitleId { get; set; }
         public int EmploymentTypeId { get; set; }
         public string UserId { get; set; } = "";
+        public decimal Salaray { get; set; }
+        public string BankAccount { get; set; }
+        public decimal TaxRate { get; set; }
     }
 }
