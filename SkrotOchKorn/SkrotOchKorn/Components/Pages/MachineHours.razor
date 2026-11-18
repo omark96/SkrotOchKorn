@@ -45,7 +45,7 @@
 							<td>@booking.StartTime</td>
 							<td>@booking.EndTime</td>
 							<td>@((booking.EndTime - @booking.StartTime).TotalHours)</td>
-							<td>@((machine.PricePerHour * (decimal)(booking.EndTime - booking.StartTime).TotalHours).ToString("F0")) sek</td>
+							<td>@((booking.BookedPricePerHour * (decimal)(booking.EndTime - booking.StartTime).TotalHours).ToString("F0")) sek</td>
 						</tr>
 					}
 					<tr>
@@ -53,7 +53,7 @@
 						<td>-</td>
 						<td>-</td>
 						<th>@(CalculateTotalHours(machine.Bookings))</th>
-						<th>@(CalculateTotalSek(machine, machine.Bookings).ToString("F0")) sek</th>
+						<th>@(CalculateTotalSek(machine.Bookings).ToString("F0")) sek</th>
 					</tr>
 				</tbody>
 			
@@ -100,13 +100,13 @@
 		return results;
 	}
 
-	private decimal CalculateTotalSek(MachineHoursMachineDTO machine, List<MachineHoursBookingDTO> bookings)
+	private decimal CalculateTotalSek(List<MachineHoursBookingDTO> bookings)
 	{
 		decimal totalEarnings = 0;
 
 		foreach(var booking in bookings)
 		{
-			totalEarnings += (machine.PricePerHour*(decimal)(booking.EndTime - booking.StartTime).TotalHours);
+			totalEarnings += (booking.BookedPricePerHour*(decimal)(booking.EndTime - booking.StartTime).TotalHours);
 		}
 
 		return totalEarnings;

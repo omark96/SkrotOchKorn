@@ -46,10 +46,12 @@ public class MachineService(IMachineRepository machineRepository) : IMachineServ
                     Id = booking.Id,
                     Customer = customerDto,
                     StartTime = booking.StartTime,
-                    EndTime = booking.EndTime
+                    EndTime = booking.EndTime,
+                    BookedPricePerHour = booking.BookedPricePerHour
+                    
                 };
 
-                if(bookingDto.StartTime > startDate && bookingDto.StartTime < endDate)
+                if(booking.StartTime.Date >= startDate.Date && booking.StartTime.Date <= endDate.Date)
                 {
                     machineDto.Bookings.Add(bookingDto);
                     machineDto.Id = machine.Id;
