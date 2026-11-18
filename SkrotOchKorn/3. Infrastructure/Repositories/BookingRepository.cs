@@ -37,4 +37,15 @@ public class BookingRepository(ApplicationDbContext context) : IBookingRepositor
             .Include(b => b.Invoice)
             .FirstOrDefaultAsync(b => b.Id == id);
     }
+
+    public async Task<List<Booking>> GetCustomerBookingsAsync(int customerId)
+    {
+        return await context.Bookings
+            .Include(b => b.Machine).ThenInclude(m => m.Employee)
+            .Include(b => b.Invoice)
+            .Include(b => b.Customer)
+            .Where(b => b.CustomerId == customerId)
+            .OrderBy(b => b.StartTime)
+            .ToListAsync();
+    }
 }
