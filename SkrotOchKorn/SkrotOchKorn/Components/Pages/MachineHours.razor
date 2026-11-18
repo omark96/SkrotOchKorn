@@ -42,8 +42,8 @@
 					{
 						<tr>
 							<td>@booking.Customer.Name</td>
-							<td>@booking.StartTime</td>
-							<td>@booking.EndTime</td>
+							<td>@booking.StartTime.ToString("yyyy-MM-dd HH:mm")</td>
+							<td>@booking.EndTime.ToString("yyyy-MM-dd HH:mm")</td>
 							<td>@((booking.EndTime - @booking.StartTime).TotalHours)</td>
 							<td>@((booking.BookedPricePerHour * (decimal)(booking.EndTime - booking.StartTime).TotalHours).ToString("F0")) sek</td>
 						</tr>
