@@ -117,7 +117,7 @@
 
     private string GetSlotClass(BookingGridSlotVM slot)
     {
-        if(slot.Booked || dateInThePast)
+        if(slot.Booked || dateInThePast || slot.StartTime.Hour <= DateTime.Now.Hour)
         {
             return "booking-grid__slot--booked bg-dark-subtle";
         } else if (slot == selectedStartSlot || slot == selectedEndSlot)
