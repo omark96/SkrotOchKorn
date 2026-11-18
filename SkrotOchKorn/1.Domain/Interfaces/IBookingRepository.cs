@@ -12,4 +12,5 @@ public interface IBookingRepository
     Task<Booking?> GetBookingByIdAsync(int id);
     Task<bool> HasOverlappingBookings(int machineId, DateTime start, DateTime end);
     Task<Booking?> GetByIdWithInvoiceAsync(int id);
+    Task<List<Booking>> GetCustomerBookingsAsync(int customerId);
 }

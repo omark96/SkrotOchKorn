@@ -1,0 +1,7 @@
+.section-row td {
+    background-color: #e9ecef;
+    font-weight: bold;
+}
+.spacer-row td{
+    padding-top: 2rem;
+}
