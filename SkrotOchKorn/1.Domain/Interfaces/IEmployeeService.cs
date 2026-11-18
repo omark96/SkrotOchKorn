@@ -15,7 +15,8 @@ public interface IEmployeeService
     Task<Employee?> GetEmployeeByIdAsync(int employeeId);
     Task<string> NewEmployeeNumber();
     Task<bool> UpdateEmployeeAsync(UpdateEmployeeDto dto);
-    Task<bool> EmailExistsAsync(string email, int excludeEmployeeId = 0);
-    Task<bool> SsnExistsAsync(string ssn, int excludeEmployeeId = 0);
+    Task<bool> EmailExistsAsync(string email);
+    Task<bool> SsnExistsAsync(string ssn);
     Task<bool> DeleteEmployeeAsync(int employeeId);
+    Task<Employee?> GetEmployeeByUserIdAsync(string userId);
 }
