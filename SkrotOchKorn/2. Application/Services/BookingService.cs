@@ -56,4 +56,10 @@ public class BookingService(IBookingRepository bookingRepository, IMachineReposi
 
         return null;
     }
+
+    public async Task<List<Booking>> GetBookingsForEmployeeAsync(int employeeId, DateOnly date)
+    {
+        return await bookingRepository.GetBookingsForEmployeeAsync(employeeId, date);
+    }
+
 }

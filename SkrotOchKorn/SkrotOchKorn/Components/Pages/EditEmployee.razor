@@ -3,9 +3,7 @@
 @using Domain.DTOs
 @using Domain.Entities
 @using Domain.Interfaces
-@using Infrastructure.Data
 @using Microsoft.AspNetCore.Authorization
-@using Microsoft.AspNetCore.Identity
 @rendermode InteractiveServer
 @attribute [Authorize(Roles = "Admin")]
 
@@ -13,7 +11,6 @@
 @inject ITitleService TitleService
 @inject IEmploymentTypeService EmploymentTypeService
 @inject IEmployeeService EmployeeService
-@inject UserManager<ApplicationUser> UserManager
 @inject NavigationManager Navigation
 
 <h3 class="text-center m-3">EditEmployee</h3>
@@ -43,11 +40,11 @@ else
 		<ValidationMessage For="() => employeeEdit.Name" />
 
 		<label class="form-label">SSN:</label>
-		<InputText class="form-control" @bind-Value="employeeEdit.SSN"></InputText>
+		<InputText class="form-control" @bind-Value="employeeEdit.SSN" disabled></InputText>
 		<ValidationMessage For="() => employeeEdit.SSN" />
 
 		<label class="form-label">Email:</label>
-		<InputText class="form-control" @bind-Value="employeeEdit.Email" />
+		<InputText class="form-control" @bind-Value="employeeEdit.Email" disabled />
 		<ValidationMessage For="() => employeeEdit.Email" />
 
 		<label class="form-label">Phone number:</label>
@@ -129,54 +126,11 @@ else
 	{
 		errorMessage = null;
 
-		var oldEmail = employee!.Email;
-		var changedEmail = !string.Equals(oldEmail, employeeEdit!.Email, StringComparison.OrdinalIgnoreCase);
-
-		if (changedEmail && await EmployeeService.EmailExistsAsync(employeeEdit.Email, EmployeeId))
-		{
-			errorMessage = "Another employee already uses this email.";
-			return;
-		}
-
-		if (await EmployeeService.SsnExistsAsync(employeeEdit.SSN, EmployeeId))
-		{
-			errorMessage = "Another employee already uses this SSN.";
-			return;
-		}
-
-
-		ApplicationUser? user = null;
-
-		if (changedEmail)
-		{
-			user = await UserManager.FindByIdAsync(employee.UserId);
-
-			if(user == null)
-			{
-				errorMessage = "Could not find the user account for this employee.";
-				return;
-			}
-
-			user.Email = employeeEdit.Email;
-			user.UserName = employeeEdit.Email;
-			user.EmailConfirmed = true;
-
-			var result = await UserManager.UpdateAsync(user);
-
-			if (!result.Succeeded)
-			{
-				errorMessage = string.Join(" ", result.Errors.Select(e => e.Description));
-				return;
-			}
-		}
-
 
 		var dto = new UpdateEmployeeDto
 			{
 				Id = EmployeeId,
 				Name = employeeEdit!.Name,
-				SSN = employeeEdit.SSN,
-				Email = employeeEdit.Email,
 				PhoneNumber = employeeEdit.PhoneNumber,
 				EmploymentDate = employeeEdit.EmploymentDate,
 				TitleId = employeeEdit.TitleId,
@@ -188,13 +142,6 @@ else
 
 		if (!updated)
 		{
-
-			if (user != null)
-			{
-				user.Email = oldEmail;
-				user.UserName = oldEmail;
-				await UserManager.UpdateAsync(user);
-			}
 
 			errorMessage = "Could not update employee.";
 			return;
@@ -212,13 +159,8 @@ else
 		[StringLength(30, MinimumLength = 2, ErrorMessage = "Name must be between 2 and 30 characters.")]
 		public string Name { get; set; } = "";
 
-		[Required(ErrorMessage = "SSN is required.")]
-		[StringLength(13, MinimumLength = 10, ErrorMessage = "SSN must be between 10 and 13 characters.")]
 		public string SSN { get; set; } = "";
 
-		[Required(ErrorMessage = "Email is required.")]
-		[EmailAddress(ErrorMessage = "Enter a valid email address.")]
-		[StringLength(40)]
 		public string Email { get; set; } = "";
 
 		[Required(ErrorMessage = "Phone number is required.")]

@@ -1,0 +1,122 @@
+﻿@page "/employee-assignments"
+@using System.Globalization
+@using System.Security.Claims
+@using Domain.Entities
+@using Domain.Interfaces
+@using Microsoft.AspNetCore.Authorization
+@rendermode InteractiveServer
+@attribute [Authorize(Roles = "Employee")]
+
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject IEmployeeService EmployeeService
+@inject IBookingService BookingService
+
+
+<h3 class="text-center m-3">My assigned bookings to do</h3>
+
+@if (isLoading)
+{
+	<p>Loading your bookings.</p>
+}
+else
+{
+	<div class="d-flex justify-content-center align-items-center gap-2 mb-3">
+		<button class="btn btn-secondary" @onclick="PreviousDay">Previous day</button>
+		<button class="btn btn-primary" @onclick="Today">Today</button>
+		<button class="btn btn-secondary" @onclick="NextDay">Next day</button>
+	</div>
+
+	<h5 class="text-center">@selectedDate.ToString("dddd d MMMM yyyy", new CultureInfo("en-GB"))</h5>
+
+	@if (!bookings.Any())
+	{
+		<p class="text-center">No bookings this day</p>
+	}
+	else
+	{
+		<table class="table table-striped">
+			<thead>
+				<tr>
+					<th>Start</th>
+					<th>End</th>
+					<th>Machine</th>
+					<th>Customer</th>
+					<th>Address</th>
+					<th>Phone number</th>
+				</tr>
+			</thead>
+			<tbody>
+				@foreach (var booking in bookings)
+				{
+					<tr>
+						<td>@booking.StartTime.ToString("HH:mm")</td>
+						<td>@booking.EndTime.ToString("HH:mm")</td>
+						<td>@booking.Machine.Name</td>
+						<td>@booking.Customer.Name</td>
+						<td>@booking.Address</td>
+						<td>@booking.Customer.PhoneNumber</td>
+					</tr>
+					
+				}
+			</tbody>
+
+		</table>
+	}
+
+
+
+}
+
+@code {
+
+	private Employee? employee;
+	private bool isLoading = true;
+	private DateOnly selectedDate = DateOnly.FromDateTime(DateTime.Today);
+	private List<Booking> bookings = new();
+
+	protected override async Task OnInitializedAsync()
+	{
+		var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+		var userId = authState.User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+		if (userId != null)
+		{
+			employee = await EmployeeService.GetEmployeeByUserIdAsync(userId);
+		}
+
+		await LoadBookings();
+
+		isLoading = false;
+
+	}
+
+
+	private async Task LoadBookings()
+	{
+		if (employee == null)
+		{
+			return;
+		}
+
+		bookings = await BookingService.GetBookingsForEmployeeAsync(employee.Id, selectedDate);
+
+	}
+
+	private async Task PreviousDay()
+	{
+		selectedDate = selectedDate.AddDays(-1);
+		await LoadBookings();
+	}
+
+	private async Task Today()
+	{
+		selectedDate = DateOnly.FromDateTime(DateTime.Today);
+		await LoadBookings();
+	}
+
+	private async Task NextDay()
+	{
+		selectedDate = selectedDate.AddDays(1);
+		await LoadBookings();
+	}
+}

@@ -9,10 +9,10 @@ public interface IEmployeeRepository
     Task<List<Employee>> GetAllEmployeesAsync();
     Task<List<Employee>> GetAllWithTitleAsync(string title);
     Task<Employee?> GetEmployeeByIdAsync(int employeeId);
-
+    Task<Employee?> GetEmployeeByUserIdAsync(string userId);
     Task<bool> AddEmployeeAsync(Employee employee);
-    Task<bool> SsnExistsAsync(string ssn, int excludeEmployeeId = 0);
-    Task<bool> EmailExistsAsync(string email, int excludeEmployeeId = 0);
+    Task<bool> SsnExistsAsync(string ssn);
+    Task<bool> EmailExistsAsync(string email);
     Task<bool> UpdateEmployeeAsync(Employee employee);
     Task<bool> DeleteEmployeeAsync(int employeeId);
 }

@@ -32,4 +32,20 @@ public class BookingRepository(ApplicationDbContext context) : IBookingRepositor
             .Include(b => b.Invoice)
             .FirstOrDefaultAsync(b => b.Id == id);
     }
+
+    public async Task<List<Booking>> GetBookingsForEmployeeAsync(int employeeId, DateOnly date)
+    {
+        var dayStart = date.ToDateTime(TimeOnly.MinValue);
+        var nextDayStart = dayStart.AddDays(1);
+
+        return await context.Bookings
+            .Include(b => b.Customer)
+            .Include(b => b.Machine)
+            .Where(b => b.Machine.EmployeeId == employeeId &&
+                        b.StartTime >= dayStart &&
+                        b.StartTime < nextDayStart)
+            .OrderBy(b => b.StartTime)
+            .ToListAsync();
+    }
+
 }
