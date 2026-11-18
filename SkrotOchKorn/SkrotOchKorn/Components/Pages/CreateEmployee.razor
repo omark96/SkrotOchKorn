@@ -48,11 +48,11 @@
 	<InputText type="password" class="form-control" @bind-Value="newEmployee.ConfirmPassword" autocomplete="new-password" />
 	<ValidationMessage For="() => newEmployee.ConfirmPassword" />
 
-	<label class="form-label">Phonenumber:</label>
+	<label class="form-label">Phone number:</label>
 	<InputText class="form-control" @bind-Value="newEmployee.PhoneNumber"/>
 	<ValidationMessage For="() => newEmployee.PhoneNumber" />
 
-	<label class="form-label">EmploymentDate:</label>
+	<label class="form-label">Employment date:</label>
 	<InputDate class="form-control mb-3" @bind-Value="newEmployee.EmploymentDate" />
 	<ValidationMessage For="() => newEmployee.EmploymentDate" />
 

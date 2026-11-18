@@ -1,17 +1,18 @@
 ﻿@page "/employee-hours"
 @using Domain.Entities
 @using Domain.Interfaces
+@using System.Globalization
 @inject IEmployeeService employeeService
 @inject IMachineService machineService
 @inject IBookingService bookingService
 @rendermode InteractiveServer
 
 <div class="d-flex flex-column justify-content-center align-items-center">
-	<p>Our employees have been contracted: @TotalWorkHours hours this month.</p>
+	<p>Our machine operators have been contracted: @TotalWorkHours hours this month.</p>
 	<p>Workable hours in this month for each employee: @WorkHoursInMonth</p>
 	<div class="d-flex gap-3">
 		<button class="btn btn-secondary" @onclick="() => ChangeMonth(-1)">&lt;</button>
-		<h4 class="text-center" style="width: 8rem;">@TargetDate.ToString("MMMM")</h4>
+		<h4 class="text-center" style="width: 8rem;">@TargetDate.ToString("MMMM", CultureInfo.InvariantCulture)</h4>
 		<button @onclick="() => ChangeMonth(1)" class="btn btn-secondary">&gt;</button>
 	</div>
 </div>
