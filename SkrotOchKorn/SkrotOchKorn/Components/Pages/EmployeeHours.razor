@@ -1,11 +1,13 @@
 ﻿@page "/employee-hours"
+@using System.Globalization
 @using Domain.Entities
 @using Domain.Interfaces
-@using System.Globalization
+@using Microsoft.AspNetCore.Authorization
 @inject IEmployeeService employeeService
 @inject IMachineService machineService
 @inject IBookingService bookingService
 @rendermode InteractiveServer
+@attribute [Authorize(Roles = "Admin")]
 
 <div class="d-flex flex-column justify-content-center align-items-center">
 	<p>Our machine operators have been contracted: @TotalWorkHours hours this month.</p>
