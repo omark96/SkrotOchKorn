@@ -1,8 +1,10 @@
 ﻿@page "/machine-details/{Id:int}"
 @using Domain.Entities
 @using Domain.Interfaces
+@using Microsoft.AspNetCore.Authorization
 @rendermode InteractiveServer
 @inject IMachineService machineService
+@attribute [Authorize(Roles = "Admin")]
 
 @if(Machine != null)
 {

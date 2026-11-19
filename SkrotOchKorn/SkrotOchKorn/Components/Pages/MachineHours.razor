@@ -1,8 +1,10 @@
 ﻿@page "/machine-hours"
-@using Domain.Interfaces
 @using Domain.DTOs
+@using Domain.Interfaces
+@using Microsoft.AspNetCore.Authorization
 @rendermode InteractiveServer
 @inject IMachineService machineService
+@attribute [Authorize(Roles = "Admin")]
 
 <div class="mx-auto border d-flex flex-column align-items-center my-3 p-2" style="max-width: 450px;">
 	<div class="d-flex justify-content-center align-items-center gap-4">
