@@ -1,13 +1,19 @@
 ﻿@inherits LayoutComponentBase
 
-<NavMenu></NavMenu>
+<div class="d-flex flex-column min-vh-100">
 
-<div class="container">
-    @Body
-</div>
+    <NavMenu></NavMenu>
 
-<div id="blazor-error-ui" data-nosnippet>
-    An unhandled error has occurred.
-    <a href="." class="reload">Reload</a>
-    <span class="dismiss">🗙</span>
+    <div class="container flex-grow-1">
+        @Body
+    </div>
+
+    <div id="blazor-error-ui" data-nosnippet>
+        An unhandled error has occurred.
+        <a href="." class="reload">Reload</a>
+        <span class="dismiss">🗙</span>
+    </div>
+
+    <Footer />
+
 </div>
