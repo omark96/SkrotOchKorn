@@ -28,6 +28,7 @@ namespace Infrastructure.Data
             builder.Entity<Machine>().Property(m => m.PricePerHour).HasColumnType(SqlDbType.Money.ToString());
             builder.Entity<Booking>().Property(b => b.BookedPricePerHour).HasColumnType(SqlDbType.Money.ToString());
             builder.Entity<PayrollDetail>().Property(pd => pd.Salary).HasColumnType(SqlDbType.Money.ToString());
+            builder.Entity<PayrollDetail>().Property(pd => pd.TaxRate).HasPrecision(5, 4);
             builder.Entity<ApplicationUser>().HasOne(au => au.Customer).WithOne().HasForeignKey<Customer>(c => c.UserId);
             builder.Entity<ApplicationUser>().HasOne(au => au.Employee).WithOne().HasForeignKey<Employee>(e => e.UserId);
         }
