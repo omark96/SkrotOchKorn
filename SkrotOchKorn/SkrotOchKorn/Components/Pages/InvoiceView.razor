@@ -1,4 +1,5 @@
 ﻿@page "/invoices/{id:int}"
+@using System.Security.Claims
 @using Domain.DTOs
 @using Domain.Interfaces
 @using Infrastructure.Data
@@ -7,6 +8,7 @@
 @attribute [Authorize(Roles = "Admin, Employee, Customer")]
 
 @inject IInvoiceService InvoiceService
+@inject ICustomerService CustomerService
 @inject AuthenticationStateProvider AuthStateProvider
 @inject UserManager<ApplicationUser> UserManager
 @inject NavigationManager Nav
@@ -120,15 +122,15 @@ else
         }
 
         var authState = await AuthStateProvider.GetAuthenticationStateAsync();
-        var principal = authState.User;
-        var user = await UserManager.GetUserAsync(principal);
-        if (user is null)
-        {
-            Nav.NavigateTo("/Account/AccessDenied");
-            return;
-        }
+        var user = authState.User;
 
-        var customer = user.Customer;
+        if (user.IsInRole("Admin") || user.IsInRole("Employee"))
+            return;
+
+        var userId = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+        var customer = userId is null ? null : await CustomerService.GetCustomerByApplicationUserIdAsync(userId);
+
         if (customer is null || customer.CustomerNumber != invoice.CustomerNumber)
         {
             Nav.NavigateTo("/Account/AccessDenied");
