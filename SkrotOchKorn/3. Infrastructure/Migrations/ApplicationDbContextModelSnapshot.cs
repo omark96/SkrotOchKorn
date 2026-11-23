@@ -243,7 +243,8 @@ namespace Infrastructure.Migrations
                         .HasColumnType("Money");
 
                     b.Property<decimal>("TaxRate")
-                        .HasColumnType("decimal(18,2)");
+                        .HasPrecision(5, 4)
+                        .HasColumnType("decimal(5,4)");
 
                     b.HasKey("Id");
 
