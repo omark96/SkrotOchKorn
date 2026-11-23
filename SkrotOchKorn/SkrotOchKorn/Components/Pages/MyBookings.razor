@@ -1,0 +1,47 @@
+﻿@page "/my-bookings"
+
+@using System.Security.Claims
+@using Domain.Interfaces
+@using Microsoft.AspNetCore.Authorization
+@using SkrotOchKorn.Components.Shared
+
+@attribute [Authorize(Roles = "Customer")]
+
+@inject ICustomerService CustomerService
+@inject AuthenticationStateProvider AuthStateProvider
+
+<PageTitle>My bookings</PageTitle>
+
+<h1 class="mb-4">My bookings</h1>
+
+@if (noCustomer)
+{
+    <p>No customer account was found.</p>
+}
+else if(customerId is not null)
+{
+    <CustomerBookingsTable CustomerId="customerId.Value" />
+}
+
+@code {
+
+    private int? customerId;
+    private bool noCustomer;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        var userId = authState.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        if (userId is null)
+            return;
+
+        var customer = await CustomerService.GetCustomerByApplicationUserIdAsync(userId);
+        if (customer is null)
+        {
+            noCustomer = true;
+            return;
+        }
+
+        customerId = customer.Id;        
+    }
+}

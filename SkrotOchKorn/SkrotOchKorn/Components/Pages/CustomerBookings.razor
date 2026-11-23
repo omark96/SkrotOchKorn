@@ -1,0 +1,61 @@
+﻿@page "/customers/{Id:int}/bookings"
+@using Domain.Entities
+@using Domain.Interfaces
+@using Microsoft.AspNetCore.Authorization
+@using SkrotOchKorn.Components.Shared
+
+@attribute [Authorize(Roles = "Admin, Employee")]
+@inject ICustomerService CustomerService
+
+<PageTitle>Bookings - @customer?.Name</PageTitle>
+
+@if (notFound)
+{
+    <p>Customer not found.</p>
+}
+else if(customer is not null)
+{
+    <a href="customers" class="btn btn-sm btn-outline-secondary mb-3 mt-4">Back to customers</a>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h1 class="card-title h3 mb-3">@customer.Name</h1>
+            <div class="row g-3">
+                <div class="col-sm-6 col-lg-3">
+                    <p class="text-secondary small mb-0">Customer number</p>
+                    <p class="fw-semibold mb-0">@customer.CustomerNumber</p>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <p class="text-secondary small mb-0">Email</p>
+                    <p class="fw-semibold mb-0">@customer.Email</p>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <p class="text-secondary small mb-0">Phone number</p>
+                    <p class="fw-semibold mb-0">@customer.PhoneNumber</p>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <p class="text-secondary small mb-0">Address</p>
+                    <p class="fw-semibold mb-0">@customer.Address</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <CustomerBookingsTable CustomerId="customer.Id" />
+}
+
+@code{
+    [Parameter]
+    public int Id { get; set; }
+
+    private Customer? customer;
+    private bool notFound;
+
+    protected override async Task OnInitializedAsync()
+    {
+        customer = await CustomerService.GetCustomerByIdAsync(Id);
+
+        if (customer is null)
+            notFound = true;
+    }
+}
