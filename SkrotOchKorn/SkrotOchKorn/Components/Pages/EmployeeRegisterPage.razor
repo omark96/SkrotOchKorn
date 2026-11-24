@@ -14,13 +14,13 @@
 @inject IJSRuntime JS
 
 
-<h3 class="text-center m-3">Employee Register</h3>
+<h2 class="mb-4 mt-3">Employees</h2>
 
-<NavLink class="btn btn-primary" href="/create-employee"> Add new employee </NavLink>
+<NavLink class="btn btn-primary mb-3" href="/create-employee"> Add new employee </NavLink>
 
 @if (errorMessage != null)
 {
-	<div class="alert alert-danger mt-3">@errorMessage</div>
+	<div class="alert alert-danger">@errorMessage</div>
 }
 
 @if (!employees.Any())
@@ -31,25 +31,26 @@ else
 {	<table class="table table-striped">
 		<thead>
 				<tr>
+					<th>Employee number</th>
 					<th>Name</th>
-					<th>SSN</th>
 					<th>Email</th>
 					<th>Phone number</th>
-					<th>Employee number</th>
+					<th>SSN</th>
+					<th></th>
 				</tr>
 		</thead>
 		<tbody>
 			@foreach (var employee in employees)
 			{
 		
-				<tr>
+				<tr class="align-middle">
+					<td>@employee.EmployeeNumber</td>
 					<td>
 						<NavLink href="@($"/employee-register-details/{employee.Id}")">@employee.Name</NavLink>
 					</td>
-					<td>@employee.SSN</td>
 					<td>@employee.Email</td>
 					<td>@employee.PhoneNumber</td>
-					<td>@employee.EmployeeNumber</td>
+					<td>@employee.SSN</td>
 					<td>
 						<NavLink class="btn btn-secondary" href="@($"/edit-employee/{employee.Id}")">Edit</NavLink>
 						<button class="btn btn-secondary" @onclick="() => DeleteEmployee(employee)">Delete</button>

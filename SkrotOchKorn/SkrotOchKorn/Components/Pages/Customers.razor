@@ -10,8 +10,8 @@
 
 <PageTitle>Customers</PageTitle>
 
-<h1>All customers</h1>
-<input class="form-control" placeholder="Search by name or customer number" @bind="searchTerm" @bind:event="oninput"/>
+<h2 class="mb-4 mt-3">Customers</h2>
+<input class="form-control mb-4" placeholder="Search by name or customer number" @bind="searchTerm" @bind:event="oninput"/>
 
 @if(customers is null)
 {
@@ -29,7 +29,7 @@ else
                 <th>Customer number</th>
                 <th>Name</th>
                 <th>Email</th>
-                <th>Phone</th>
+                <th>Phone Number</th>
                 <th class="d-none d-md-table-cell">Address</th>
                 <th></th>
             </tr>
@@ -37,14 +37,14 @@ else
         <tbody>
             @foreach(var customer in GetFilteredCustomers())
             {
-                <tr>
-                    <td>@customer.CustomerNumber</td>
+                <tr class="align-middle">
+                    <td class="">@customer.CustomerNumber</td>
                     <td><a href="customers/@customer.Id/bookings">@customer.Name</a></td>
                     <td>@customer.Email</td>
                     <td>@customer.PhoneNumber</td>
                     <td class="d-none d-md-table-cell">@customer.Address</td>
                     <td>
-                        <a href="customers/@customer.Id/edit" class="btn btn-sm btn-outline-dark">Edit</a>
+                        <NavLink class="btn btn-secondary" href="@($"/customers/{customer.Id}/edit")">Edit</NavLink>
                     </td>
                 </tr>
             }
