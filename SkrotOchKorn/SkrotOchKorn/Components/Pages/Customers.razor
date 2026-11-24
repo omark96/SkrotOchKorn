@@ -23,6 +23,45 @@ else if(customers.Count == 0)
 }
 else
 {
+    var filteredCustomers = GetFilteredCustomers().ToList();
+
+    if (!filteredCustomers.Any())
+    {
+        <p class="text-center">No customer exists with that name or customer number.</p>
+    }
+    else
+    {
+
+
+        <table class="table table-striped table-hover">
+            <thead>
+                <tr>
+                    <th>Customer number</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th class="d-none d-md-table-cell">Address</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var customer in filteredCustomers)
+                {
+                    <tr>
+                        <td>@customer.CustomerNumber</td>
+                        <td>@customer.Name</td>
+                        <td>@customer.Email</td>
+                        <td>@customer.PhoneNumber</td>
+                        <td class="d-none d-md-table-cell">@customer.Address</td>
+                        <td>
+                            <a href="customers/@customer.Id/edit" class="btn btn-sm btn-outline-dark">Edit</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+}
     <table class="table table-striped table-hover">
         <thead>
             <tr>
