@@ -31,7 +31,7 @@
 }
 else
 {
-	var filteredEmployees = GetFilteredEmployees().ToList();
+	var filteredEmployees = GetFilteredEmployees();
 
 	if (!filteredEmployees.Any())
 	{
@@ -49,28 +49,29 @@ else
 					<th>Phone number</th>
 					<th>Employee number</th>
 				</tr>
-		</thead>
-		<tbody>
-			@foreach (var employee in employees)
-			{
-		
-				<tr>
-					<td>
-						<NavLink href="@($"/employee-register-details/{employee.Id}")">@employee.Name</NavLink>
-					</td>
-					<td>@employee.SSN</td>
-					<td>@employee.Email</td>
-					<td>@employee.PhoneNumber</td>
-					<td>@employee.EmployeeNumber</td>
-					<td>
-						<NavLink class="btn btn-secondary" href="@($"/edit-employee/{employee.Id}")">Edit</NavLink>
-						<button class="btn btn-secondary" @onclick="() => DeleteEmployee(employee)">Delete</button>
-					</td>
-				</tr>
-		
-			}
-		</tbody>
-	</table>
+			</thead>
+			<tbody>
+				@foreach (var employee in filteredEmployees)
+				{
+
+					<tr>
+						<td>
+							<NavLink href="@($"/employee-register-details/{employee.Id}")">@employee.Name</NavLink>
+						</td>
+						<td>@employee.SSN</td>
+						<td>@employee.Email</td>
+						<td>@employee.PhoneNumber</td>
+						<td>@employee.EmployeeNumber</td>
+						<td>
+							<NavLink class="btn btn-secondary" href="@($"/edit-employee/{employee.Id}")">Edit</NavLink>
+							<button class="btn btn-secondary" @onclick="() => DeleteEmployee(employee)">Delete</button>
+						</td>
+					</tr>
+
+				}
+			</tbody>
+		</table>
+	}
 }
 
 @code {
