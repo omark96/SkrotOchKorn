@@ -16,6 +16,8 @@
 
 <h2 class="mb-4 mt-3">Employees</h2>
 
+<input class="form-control mb-3" placeholder="Search by name or employee number" @bind="searchTerm" @bind:event="oninput" />
+
 <NavLink class="btn btn-primary mb-3" href="/create-employee"> Add new employee </NavLink>
 
 @if (errorMessage != null)
@@ -28,29 +30,38 @@
 	<p>No employees to display...</p>
 }
 else
-{	<table class="table table-striped">
-		<thead>
+{
+	var filteredEmployees = GetFilteredEmployees().ToList();
+
+	if (!filteredEmployees.Any())
+	{
+		<p class="text-center">No employee exists with that name or employee number.</p>
+	}
+	else
+	{
+
+		<table class="table table-striped align-middle">
+			<thead>
 				<tr>
 					<th>Employee number</th>
 					<th>Name</th>
 					<th>Email</th>
 					<th>Phone number</th>
-					<th>SSN</th>
-					<th></th>
+					<th>Employee number</th>
 				</tr>
 		</thead>
 		<tbody>
 			@foreach (var employee in employees)
 			{
 		
-				<tr class="align-middle">
-					<td>@employee.EmployeeNumber</td>
+				<tr>
 					<td>
 						<NavLink href="@($"/employee-register-details/{employee.Id}")">@employee.Name</NavLink>
 					</td>
+					<td>@employee.SSN</td>
 					<td>@employee.Email</td>
 					<td>@employee.PhoneNumber</td>
-					<td>@employee.SSN</td>
+					<td>@employee.EmployeeNumber</td>
 					<td>
 						<NavLink class="btn btn-secondary" href="@($"/edit-employee/{employee.Id}")">Edit</NavLink>
 						<button class="btn btn-secondary" @onclick="() => DeleteEmployee(employee)">Delete</button>
@@ -66,6 +77,34 @@ else
 
 	private List<Employee> employees = new();
 	private string? errorMessage;
+
+	private string searchTerm = "";
+
+	private IEnumerable<Employee> GetFilteredEmployees()
+	{
+
+		if (string.IsNullOrWhiteSpace(searchTerm))
+		{
+			return employees;
+		}
+
+		var result = new List<Employee>();
+
+		foreach (var employee in employees)
+		{
+			bool nameMatches = employee.Name.Contains(searchTerm, StringComparison.OrdinalIgnoreCase);
+			bool numberMatches = employee.EmployeeNumber.Contains(searchTerm);
+
+			if (nameMatches	|| numberMatches)
+			{
+				result.Add(employee);
+			}
+			
+		}
+
+		return result;
+
+	}
 
 	protected override async Task OnInitializedAsync()
 	{
