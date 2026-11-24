@@ -23,7 +23,7 @@ else if(customers.Count == 0)
 }
 else
 {
-    var filteredCustomers = GetFilteredCustomers().ToList();
+    var filteredCustomers = GetFilteredCustomers();
 
     if (!filteredCustomers.Any())
     {
@@ -39,7 +39,7 @@ else
                     <th>Customer number</th>
                     <th>Name</th>
                     <th>Email</th>
-                    <th>Phone</th>
+                    <th>Phone Number</th>
                     <th class="d-none d-md-table-cell">Address</th>
                     <th></th>
                 </tr>
@@ -47,14 +47,14 @@ else
             <tbody>
                 @foreach (var customer in filteredCustomers)
                 {
-                    <tr>
-                        <td>@customer.CustomerNumber</td>
-                        <td>@customer.Name</td>
+                    <tr class="align-middle">
+                        <td class="">@customer.CustomerNumber</td>
+                        <td><a href="customers/@customer.Id/bookings">@customer.Name</a></td>
                         <td>@customer.Email</td>
                         <td>@customer.PhoneNumber</td>
                         <td class="d-none d-md-table-cell">@customer.Address</td>
                         <td>
-                            <a href="customers/@customer.Id/edit" class="btn btn-sm btn-outline-dark">Edit</a>
+                            <NavLink class="btn btn-secondary" href="@($"/customers/{customer.Id}/edit")">Edit</NavLink>
                         </td>
                     </tr>
                 }
@@ -62,34 +62,7 @@ else
         </table>
     }
 }
-    <table class="table table-striped table-hover">
-        <thead>
-            <tr>
-                <th>Customer number</th>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Phone Number</th>
-                <th class="d-none d-md-table-cell">Address</th>
-                <th></th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach(var customer in GetFilteredCustomers())
-            {
-                <tr class="align-middle">
-                    <td class="">@customer.CustomerNumber</td>
-                    <td><a href="customers/@customer.Id/bookings">@customer.Name</a></td>
-                    <td>@customer.Email</td>
-                    <td>@customer.PhoneNumber</td>
-                    <td class="d-none d-md-table-cell">@customer.Address</td>
-                    <td>
-                        <NavLink class="btn btn-secondary" href="@($"/customers/{customer.Id}/edit")">Edit</NavLink>
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
-}
+    
 
 @code{
     private List<Customer>? customers;
