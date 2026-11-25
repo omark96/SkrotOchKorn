@@ -40,28 +40,29 @@ else
 	else
 	{
 
-		<table class="table table-striped align-middle">
+		<table class="table table-striped table-hover">
 			<thead>
 				<tr>
 					<th>Employee number</th>
 					<th>Name</th>
 					<th>Email</th>
 					<th>Phone number</th>
-					<th>Employee number</th>
+					<th>SSN</th>
+					<th></th>
 				</tr>
 			</thead>
 			<tbody>
 				@foreach (var employee in filteredEmployees)
 				{
 
-					<tr>
+					<tr class="align-middle">
+						<td>@employee.EmployeeNumber</td>
 						<td>
 							<NavLink href="@($"/employee-register-details/{employee.Id}")">@employee.Name</NavLink>
 						</td>
-						<td>@employee.SSN</td>
 						<td>@employee.Email</td>
 						<td>@employee.PhoneNumber</td>
-						<td>@employee.EmployeeNumber</td>
+						<td>@employee.SSN</td>
 						<td>
 							<NavLink class="btn btn-secondary" href="@($"/edit-employee/{employee.Id}")">Edit</NavLink>
 							<button class="btn btn-secondary" @onclick="() => DeleteEmployee(employee)">Delete</button>
