@@ -17,51 +17,61 @@
 			<input id="endDate" type="date" class="form-control" @bind="endDate" @bind:after="FetchMachinesAsync" />
 		</div>
 	</div>
-	<input class="form-control mt-2 mx-auto" placeholder="Search by name" style="max-width: 450px" @bind="searchTerm" @bind:event="oninput" />
+	<input class="form-control mt-2 mx-auto" placeholder="Search by name" style="max-width: 420px" @bind="searchTerm" @bind:event="oninput" />
 </div>
 
 @if(Machines != null)
 {
-	@foreach(var machine in GetFilteredMachineDtos())
+	if (!GetFilteredMachineDtos().Any())
 	{
-		<div class="table-container shadow border p-2 mb-4">
-			<div class="mb-4 fs-4">
-				<a href="machine-details/@machine.Id">@machine.Name #@machine.Id</a>
-			</div>
-			<table class="table table-bordered table-striped table-hover" style="table-layout: fixed; width: 100%">
-				<thead>
-					<tr>
-						<th>Customer</th>
-						<th>Start time</th>
-						<th>End time</th>
-						<th>Hours</th>
-						<th>Earned</th>
-					</tr>
-				</thead>
-				<tbody>
-
-					@foreach(var booking in machine.Bookings)
-					{
-						<tr>
-							<td>@booking.Customer.Name</td>
-							<td>@booking.StartTime.ToString("yyyy-MM-dd HH:mm")</td>
-							<td>@booking.EndTime.ToString("yyyy-MM-dd HH:mm")</td>
-							<td>@((booking.EndTime - @booking.StartTime).TotalHours)</td>
-							<td>@((booking.BookedPricePerHour * (decimal)(booking.EndTime - booking.StartTime).TotalHours).ToString("F0")) sek</td>
-						</tr>
-					}
-					<tr>
-						<th>Total</th>
-						<td>-</td>
-						<td>-</td>
-						<th>@(CalculateTotalHours(machine.Bookings))</th>
-						<th>@(CalculateTotalSek(machine.Bookings).ToString("F0")) sek</th>
-					</tr>
-				</tbody>
-			
-			</table>
-		</div>
+		<p class="text-center">No machine exists with that name.</p>
 	}
+	else
+	{
+		@foreach (var machine in GetFilteredMachineDtos())
+		{
+			<div class="table-container shadow border p-2 mb-4">
+				<div class="mb-4 fs-4">
+					<a href="machine-details/@machine.Id">@machine.Name #@machine.Id</a>
+				</div>
+				<table class="table table-bordered table-striped table-hover" style="table-layout: fixed; width: 100%">
+					<thead>
+						<tr>
+							<th>Customer</th>
+							<th>Start time</th>
+							<th>End time</th>
+							<th>Hours</th>
+							<th>Earned</th>
+						</tr>
+					</thead>
+					<tbody>
+
+						@foreach (var booking in machine.Bookings)
+						{
+							<tr>
+								<td>@booking.Customer.Name</td>
+								<td>@booking.StartTime.ToString("yyyy-MM-dd HH:mm")</td>
+								<td>@booking.EndTime.ToString("yyyy-MM-dd HH:mm")</td>
+								<td>@((booking.EndTime - @booking.StartTime).TotalHours)</td>
+								<td>@((booking.BookedPricePerHour * (decimal)(booking.EndTime - booking.StartTime).TotalHours).ToString("F0")) sek</td>
+							</tr>
+						}
+						<tr>
+							<th>Total</th>
+							<td>-</td>
+							<td>-</td>
+							<th>@(CalculateTotalHours(machine.Bookings))</th>
+							<th>@(CalculateTotalSek(machine.Bookings).ToString("F0")) sek</th>
+						</tr>
+					</tbody>
+
+				</table>
+			</div>
+		}
+
+	}
+
+	
 }
 
 @code {
