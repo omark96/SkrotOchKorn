@@ -146,7 +146,26 @@
 			return;
 		}
 
-		await UserManager.AddToRoleAsync(user, "Employee");
+		var selectedTitle = titles.FirstOrDefault(t => t.Id == newEmployee.TitleId);
+
+		string role;
+		if (selectedTitle?.Name =="CEO" || selectedTitle?.Name == "Administrator")
+		{
+			role = "Admin";
+		}
+		else
+		{
+			role = "Employee";
+		}
+
+		var roleResult = await UserManager.AddToRoleAsync(user, role);
+
+		if (!roleResult.Succeeded)
+		{
+			await UserManager.DeleteAsync(user);
+			errorMessage = string.Join(" ", roleResult.Errors.Select(e => e.Description));
+			return;
+		}
 
 		var dto = new CreateEmployeeDto
 		{
