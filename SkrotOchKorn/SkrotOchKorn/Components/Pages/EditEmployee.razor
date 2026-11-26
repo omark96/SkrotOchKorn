@@ -3,7 +3,9 @@
 @using Domain.DTOs
 @using Domain.Entities
 @using Domain.Interfaces
+@using Infrastructure.Data
 @using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Identity
 @rendermode InteractiveServer
 @attribute [Authorize(Roles = "Admin")]
 
@@ -12,6 +14,7 @@
 @inject IEmploymentTypeService EmploymentTypeService
 @inject IEmployeeService EmployeeService
 @inject NavigationManager Navigation
+@inject UserManager<ApplicationUser> UserManager
 
 <h3 class="text-center m-3">Edit employee</h3>
 
@@ -75,7 +78,7 @@ else
 		</InputSelect>
 		<ValidationMessage For="() => employeeEdit.EmploymentTypeId" />
 
-		<button class="btn btn-primary mt-3" type="submit">Save changes</button>
+		<button class="btn btn-primary mt-3" type="submit">Save</button>
 		<NavLink class="btn btn-secondary mt-3" href="/employee-register">Cancel</NavLink>
 
 	</EditForm>
@@ -147,8 +150,72 @@ else
 			return;
 		}
 
+		
+		var roleUpdated = await UpdateUserRoleAsync();
+
+		if (!roleUpdated)
+		{
+			return;
+		}
+		
+
 		Navigation.NavigateTo("/employee-register");
 
+
+	}
+
+	private async Task<bool> UpdateUserRoleAsync()
+	{
+		var selectedTitle = titles.FirstOrDefault(t => t.Id == employeeEdit!.TitleId);
+
+		string newRole;
+		string oldRole;
+
+		if (selectedTitle?.Name == "CEO" || selectedTitle?.Name == "Administrator")
+		{
+			newRole = "Admin";
+			oldRole = "Employee";
+		}
+		else
+		{
+			newRole = "Employee";
+			oldRole = "Admin";
+
+		}
+
+		var user = await UserManager.FindByIdAsync(employee!.UserId);
+
+		if (user == null)
+		{
+			errorMessage = "Employee was updated, but the user account could not be found.";
+			return false;
+		} 
+
+		if (await UserManager.IsInRoleAsync(user, newRole))
+		{
+			return true;
+		}
+
+		if (await UserManager.IsInRoleAsync(user, oldRole))
+		{
+			var removeResult = await UserManager.RemoveFromRoleAsync(user, oldRole);
+
+			if (!removeResult.Succeeded)
+			{
+				errorMessage = string.Join(" ", removeResult.Errors.Select(e => e.Description));
+				return false;
+			}
+		}
+
+		var addResult = await UserManager.AddToRoleAsync(user, newRole);
+
+		if (!addResult.Succeeded)
+		{
+			errorMessage = string.Join(" ", addResult.Errors.Select(e => e.Description));
+			return false;
+		}
+
+		return true;
 
 	}
 
