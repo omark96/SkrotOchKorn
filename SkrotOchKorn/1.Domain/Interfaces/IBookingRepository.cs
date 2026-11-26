@@ -14,4 +14,5 @@ public interface IBookingRepository
     Task<Booking?> GetByIdWithInvoiceAsync(int id);
     Task<List<Booking>> GetBookingsForEmployeeAsync(int employeeId, DateOnly date);
     Task<List<Booking>> GetCustomerBookingsAsync(int customerId);
+    Task DeleteAsync(Booking booking);
 }

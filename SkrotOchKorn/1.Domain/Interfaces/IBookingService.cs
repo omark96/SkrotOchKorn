@@ -9,4 +9,5 @@ public interface IBookingService
     Task<List<Booking>> GetBookingsForEmployeeAsync(int employeeId, DateOnly date);
     Task<Booking?> GetBookingByIdAsync(int id);
     Task<List<Booking>> GetCustomerBookingsAsync(int customerId);
+    Task<bool> CancelBookingAsync(int bookingId, int customerId);
 }

@@ -64,4 +64,10 @@ public class BookingRepository(ApplicationDbContext context) : IBookingRepositor
             .OrderBy(b => b.StartTime)
             .ToListAsync();
     }
+
+    public async Task DeleteAsync(Booking booking)
+    {
+        context.Bookings.Remove(booking);
+        await context.SaveChangesAsync();
+    }
 }
