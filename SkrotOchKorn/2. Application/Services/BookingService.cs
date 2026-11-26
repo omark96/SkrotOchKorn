@@ -70,4 +70,20 @@ public class BookingService(IBookingRepository bookingRepository, IMachineReposi
     }
 
     public async Task<List<Booking>> GetCustomerBookingsAsync(int customerId) => await bookingRepository.GetCustomerBookingsAsync(customerId);
+
+    public async Task<bool> CancelBookingAsync(int bookingId, int customerId)
+    {
+        var booking = await bookingRepository.GetBookingByIdAsync(bookingId);
+        if (booking is null)
+            return false;
+
+        if (booking.CustomerId != customerId)
+            return false;
+
+        if (booking.StartTime <= DateTime.Now)
+            return false;
+
+        await bookingRepository.DeleteAsync(booking);
+        return true;
+    }
 }

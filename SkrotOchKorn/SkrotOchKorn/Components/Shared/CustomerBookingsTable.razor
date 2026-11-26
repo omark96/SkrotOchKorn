@@ -1,7 +1,13 @@
 ﻿@using Domain.Entities
 @using Domain.Interfaces
 
+@inject IJSRuntime JS
 @inject IBookingService BookingService
+
+@if(errorMessage is not null)
+{
+    <div class="alert alert-danger">@errorMessage</div>
+}
 
 <table class="table align-middle">
     <thead>
@@ -35,12 +41,7 @@
                 <td>@booking.Machine.Name</td>
                 <td>@(booking.Machine.Employee?.Name ?? "–")</td>
                 <td class="text-end">@Hours(booking)</td>
-                <td class="text-end">
-                    @if (booking.Invoice is not null)
-                    {
-                        <a href="invoices/@booking.Invoice.Id" target="_blank" class="btn btn-sm btn-outline-secondary">Invoice</a>
-                    }
-                </td>
+                <td class="text-end">@Actions(booking)</td>
             </tr>
         }
 
@@ -63,12 +64,7 @@
                 <td>@booking.Machine.Name</td>
                 <td>@(booking.Machine.Employee?.Name ?? "–")</td>
                 <td class="text-end">@Hours(booking)</td>
-                <td class="text-end">
-                    @if (booking.Invoice is not null)
-                    {
-                        <a href="invoices/@booking.Invoice.Id" target="_blank" class="btn btn-sm btn-outline-secondary">Invoice</a>
-                    }
-                </td>
+                <td class="text-end">@Actions(booking)</td>
             </tr>
         }
 
@@ -95,12 +91,7 @@
                 <td class="opacity-50">@booking.Machine.Name</td>
                 <td class="opacity-50">@(booking.Machine.Employee?.Name ?? "–")</td>
                 <td class="text-end opacity-50">@Hours(booking)</td>
-                <td class="text-end">
-                    @if (booking.Invoice is not null)
-                    {
-                        <a href="invoices/@booking.Invoice.Id" target="_blank" class="btn btn-sm btn-outline-secondary">Invoice</a>
-                    }
-                </td>
+                <td class="text-end">@Actions(booking)</td>
             </tr>
         }
 
@@ -111,12 +102,21 @@
 @code {
     [Parameter]
     public int CustomerId { get; set; }
+    [Parameter]
+    public bool AllowCancel { get; set; }
 
     private List<Booking> past = [];
     private List<Booking> today = [];
     private List<Booking> upcoming = [];
 
+    private string? errorMessage;
+
     protected override async Task OnParametersSetAsync()
+    {
+        await LoadBookingsAsync();
+    }
+
+    private async Task LoadBookingsAsync()
     {
         var bookings = await BookingService.GetCustomerBookingsAsync(CustomerId);
 
@@ -142,4 +142,39 @@
     {
         return (booking.EndTime - booking.StartTime).TotalHours.ToString();
     }
+
+    private bool CanCancel(Booking booking)
+    {
+        return AllowCancel && booking.StartTime > DateTime.Now;
+    }
+
+    private async Task CancelBooking(Booking booking)
+    {
+        var confirmed = await JS.InvokeAsync<bool>(
+            "confirm",
+            $"Cancel the booking of {booking.Machine.Name} on {booking.StartTime:yyyy-MM-dd HH:mm}?");
+
+        if (!confirmed)
+            return;
+
+        errorMessage = null;
+
+        var cancelled = await BookingService.CancelBookingAsync(booking.Id, CustomerId);
+        if (!cancelled)
+            errorMessage = "The booking could not be cancelled. ";
+
+        await LoadBookingsAsync();
+    }
+
+    private RenderFragment Actions(Booking booking) => @<div class="d-flex justify-content-end gap-2">
+        @if (booking.Invoice is not null)
+        {
+            <a href="invoices/@booking.Invoice.Id" target="_blank" class="btn btn-sm btn-outline-secondary">Invoice</a>
+        }
+
+        @if (CanCancel(booking))
+        {
+            <button class="btn btn-sm btn-outline-danger" @onclick="() => CancelBooking(booking)">Cancel</button>
+        }
+    </div>;
 }
