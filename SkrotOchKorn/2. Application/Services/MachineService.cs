@@ -37,8 +37,8 @@ public class MachineService(IMachineRepository machineRepository, IEmployeeRepos
             {
                 MachineHoursCustomerDTO customerDto = new()
                 {
-                    Id = booking.Customer.Id,
-                    Name = booking.Customer.Name
+                    Id = booking.Customer?.Id ?? 0,
+                    Name = booking.Customer?.Name ?? "Deleted customer"
                 };
 
                 MachineHoursBookingDTO bookingDto = new()
