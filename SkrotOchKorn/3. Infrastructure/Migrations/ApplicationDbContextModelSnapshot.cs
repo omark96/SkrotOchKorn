@@ -37,7 +37,7 @@ namespace Infrastructure.Migrations
                     b.Property<decimal>("BookedPricePerHour")
                         .HasColumnType("Money");
 
-                    b.Property<int>("CustomerId")
+                    b.Property<int?>("CustomerId")
                         .HasColumnType("int");
 
                     b.Property<DateTime>("EndTime")
@@ -499,8 +499,7 @@ namespace Infrastructure.Migrations
                     b.HasOne("Domain.Entities.Customer", "Customer")
                         .WithMany("Bookings")
                         .HasForeignKey("CustomerId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.HasOne("Domain.Entities.Machine", "Machine")
                         .WithMany("Bookings")
