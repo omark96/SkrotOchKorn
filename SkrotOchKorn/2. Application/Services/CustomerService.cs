@@ -77,4 +77,13 @@ public class CustomerService(ICustomerRepository customerRepository) : ICustomer
 
         return await customerRepository.UpdateCustomerAsync(customer);
     }
+
+    public async Task<bool> DeleteCustomerAsync(int customerId)
+    {
+        var customer = await customerRepository.GetCustomerByIdAsync(customerId);
+        if (customer is null)
+            return false;
+
+        return await customerRepository.DeleteAsync(customer);
+    }
 }
