@@ -62,7 +62,7 @@ else
                         <td>
                             <NavLink class="btn btn-secondary" href="@($"/customers/{customer.Id}/edit")">Edit</NavLink>
                             <AuthorizeView Roles="Admin">
-                                <button class="btn btn-sm btn-outline-danger" @onclick="() => DeleteCustomer(customer)">Delete</button>
+                                <button class="btn btn-secondary" @onclick="() => DeleteCustomer(customer)">Delete</button>
                             </AuthorizeView>
                         </td>
                     </tr>
