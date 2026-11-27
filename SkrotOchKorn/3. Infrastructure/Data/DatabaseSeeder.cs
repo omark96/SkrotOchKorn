@@ -310,7 +310,7 @@ public class DatabaseSeeder
     public List<Machine> GenerateMachines(List<Employee> employees)
     {
 
-        List<string> machineNames = ["Forklift", "Bulldozer", "Excavator"];
+        List<string> machineNames = ["Forklift FL", "Bulldozer BD", "Excavator XV", "Cranelift CL", "Wheelloader WL", "Dumper D", "Tractor T"];
 
 
         List<Machine> machines = [];
@@ -322,7 +322,7 @@ public class DatabaseSeeder
 
             Machine machine = new()
             {
-                Name = machineNames[machineNumber],
+                Name = machineNames[machineNumber]+Random.Shared.Next(0,9999).ToString("0000"),
                 PricePerHour = Random.Shared.Next(1000, 2000),
                 Employee = employees[i]
             };
