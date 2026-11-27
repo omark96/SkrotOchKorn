@@ -30,7 +30,6 @@ public class InvoiceService(IInvoiceRepository invoiceRepository, IBookingReposi
             return null;
 
         var booking = invoice.Booking;
-        var customer = booking.Customer;
         var employee = booking.Machine.Employee;
 
         return new InvoiceDTO
@@ -38,11 +37,11 @@ public class InvoiceService(IInvoiceRepository invoiceRepository, IBookingReposi
             InvoiceNumber = invoice.InvoiceNumber,
             CreatedAt = invoice.CreatedAt,
             DueAt = invoice.DueAt,
-            CustomerName = customer.Name,
-            CustomerPhoneNumber = customer.PhoneNumber,
-            CustomerEmail = customer.Email,
-            CustomerAddress = customer.Address,
-            CustomerNumber = customer.CustomerNumber,
+            CustomerName = invoice.CustomerName,
+            CustomerPhoneNumber = invoice.CustomerPhoneNumber,
+            CustomerEmail = invoice.CustomerEmail,
+            CustomerAddress = invoice.CustomerAddress,
+            CustomerNumber = invoice.CustomerNumber,
             MachineName = booking.Machine.Name,
             EmployeeName = employee?.Name ?? "",
             EmployeeNumber = employee?.EmployeeNumber ?? "",
@@ -67,7 +66,12 @@ public class InvoiceService(IInvoiceRepository invoiceRepository, IBookingReposi
             InvoiceNumber = await NewInvoiceNumber(),
             CreatedAt = DateTime.Now,
             DueAt = booking.StartTime.AddMonths(1),
-            BookingId = booking.Id
+            BookingId = booking.Id,
+            CustomerName = booking.Customer?.Name ?? "",
+            CustomerAddress = booking.Customer?.Address ?? "",
+            CustomerPhoneNumber = booking.Customer?.PhoneNumber ?? "",
+            CustomerEmail = booking.Customer?.Email ?? "",
+            CustomerNumber = booking.Customer?.CustomerNumber ?? ""
         };
 
         var created = await invoiceRepository.AddAsync(invoice);

@@ -352,6 +352,11 @@ public class DatabaseSeeder
                     InvoiceNumber = invoiceNumbers[invoiceIndex],
                     CreatedAt = b.EndTime,
                     DueAt = b.EndTime.AddDays(30),
+                    CustomerName = b.Customer!.Name,
+                    CustomerAddress = b.Customer.Address,
+                    CustomerPhoneNumber = b.Customer.PhoneNumber,
+                    CustomerEmail = b.Customer.Email,
+                    CustomerNumber = b.Customer.CustomerNumber
                 };
 
                 b.Invoice = invoice;

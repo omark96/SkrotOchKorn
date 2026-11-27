@@ -18,7 +18,7 @@ public class InvoiceRepository(ApplicationDbContext context) : IInvoiceRepositor
     public async Task<Invoice?> GetByIdWithDetailsAsync(int id)
     {
         return await context.Invoices
-            .Include(i => i.Booking).ThenInclude(b => b.Customer)
+            .Include(i => i.Booking)
             .Include(i => i.Booking).ThenInclude(b => b.Machine).ThenInclude(m => m.Employee)
             .FirstOrDefaultAsync(i => i.Id == id);
     }
