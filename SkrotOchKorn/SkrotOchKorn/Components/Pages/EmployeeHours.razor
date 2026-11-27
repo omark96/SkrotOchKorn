@@ -9,10 +9,12 @@
 @rendermode InteractiveServer
 @attribute [Authorize(Roles = "Admin")]
 
+<h1 class="mb-4 mt-4 text-center">Employee hours</h1>
+
 <div class="d-flex flex-column justify-content-center align-items-center">
 	<p>Our machine operators have been contracted: @TotalWorkHours hours this month.</p>
 	<p>Workable hours in this month for each employee: @WorkHoursInMonth</p>
-	<div class="d-flex gap-3">
+	<div class="d-flex gap-3 mb-4">
 		<button class="btn btn-secondary" @onclick="() => ChangeMonth(-1)">&lt;</button>
 		<h4 class="text-center" style="width: 8rem;">@TargetDate.ToString("MMMM", CultureInfo.InvariantCulture)</h4>
 		<button @onclick="() => ChangeMonth(1)" class="btn btn-secondary">&gt;</button>

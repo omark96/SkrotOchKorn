@@ -1,8 +1,83 @@
-.section-row td {
-    background-color: #e9ecef;
-    font-weight: bold;
+.sk-tabs {
+    border-bottom: 2px solid #e9ecef;
+    gap: 0.5rem;
 }
 
-.spacer-row td {
-    padding-top: 2rem;
+    .sk-tabs .nav-link {
+        background: none;
+        border: none;
+        border-bottom: 3px solid transparent;
+        margin-bottom: -2px;
+        color: var(--sk-tertiary-bg);
+        font-weight: 600;
+        padding: 0.75rem 1rem;
+    }
+
+        .sk-tabs .nav-link:hover {
+            color: var(--sk-secondary-bg);
+        }
+
+        .sk-tabs .nav-link.active {
+            color: var(--sk-secondary-bg);
+            border-bottom-color: var(--sk-secondary-bg);
+        }
+
+.tab-count {
+    display: inline-block;
+    min-width: 1.5rem;
+    margin-left: 0.35rem;
+    padding: 0 0.4rem;
+    border-radius: 999px;
+    background: #e9ecef;
+    color: var(--sk-tertiary-bg);
+    font-size: 0.8rem;
+    text-align: center;
 }
+
+.sk-tabs .nav-link.active .tab-count {
+    background: var(--sk-secondary-bg);
+    color: white;
+}
+
+.bookings-table thead th {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--sk-tertiary-bg);
+    border-bottom-width: 2px;
+}
+
+.row-today {
+    --bs-table-bg: color-mix(in srgb, var(--sk-primary-bg) 18%, white);
+}
+
+    .row-today td:first-child {
+        border-left: 4px solid var(--sk-primary-bg);
+    }
+
+.row-history td {
+    color: var(--sk-tertiary-bg);
+}
+
+.badge-today {
+    background: var(--sk-primary-bg);
+    color: #212529;
+}
+
+.badge-ongoing {
+    background: var(--sk-secondary-bg);
+    color: white;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--sk-tertiary-bg);
+}
+
+    .empty-state i {
+        display: block;
+        font-size: 2.5rem;
+        margin-bottom: 0.5rem;
+        color: #ced4da;
+    }
