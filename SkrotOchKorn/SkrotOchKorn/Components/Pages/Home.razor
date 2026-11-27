@@ -7,17 +7,27 @@
 		<source src="videos/hero.mp4" type="video/mp4" />
 	</video>
 
-    <div class="hero-content">
-        <h1>
-            WELCOME TO SKROT OCH KORN AB <br />
-            <br />
-            EVERYTHING YOU NEED
-            <br />TO SUCCEED<br />
-            WITH YOUR PROJECTS <br />
-            <br />
-            BIG ONES AND SMALL AS GRAIN
-        </h1>
-    </div>
+	<div class="hero-content">
+		<h1>Welcome to Skrot & Korn AB </h1>
+        <p class="lead mb-1">Machines and operators for your project – booked in minutes.</p>
+        <p class="hero-subtext mb-4">Forklifts, bulldozers and excavators with experienced operators in Lidköping.</p>
+
+        <div class="d-flex flex-column flex-sm-row justify-content-center gap-3">
+            <AuthorizeView>
+                <Authorized>
+                    @if (context.User.IsInRole("Customer"))
+                    {
+                        <a href="book" class="btn btn-warning btn-lg px-4 fw-semibold">Book a machine</a>
+                        <a href="my-bookings" class="btn btn-outline-light btn-lg px-4">My bookings</a>
+                    }
+                </Authorized>
+                <NotAuthorized>
+                    <a href="Account/Register" class="btn btn-warning btn-lg px-4 fw-semibold">Create account</a>
+                    <a href="Account/Login" class="btn btn-outline-light btn-lg px-4">Log in</a>
+                </NotAuthorized>
+            </AuthorizeView>
+        </div>
+	</div>
 
 </div>
 
