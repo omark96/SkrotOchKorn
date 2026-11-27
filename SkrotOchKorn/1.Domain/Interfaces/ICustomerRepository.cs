@@ -14,4 +14,5 @@ public interface ICustomerRepository
     Task<Customer?> GetCustomerByApplicationUserIdAsync(string userId);
     Task<Customer?> GetCustomerByIdAsync(int id);
     Task<bool> UpdateCustomerAsync(Customer customer);
+    Task<bool> DeleteAsync(Customer customer);
 }

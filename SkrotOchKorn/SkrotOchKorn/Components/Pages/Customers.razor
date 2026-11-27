@@ -7,17 +7,23 @@
 
 @attribute [Authorize(Roles = "Admin,Employee")]
 @inject ICustomerService CustomerService
+@inject IJSRuntime JS
 
 <PageTitle>Customers</PageTitle>
 
 <h2 class="mb-4 mt-3">Customers</h2>
-<input class="form-control mb-4" placeholder="Search by name or customer number" @bind="searchTerm" @bind:event="oninput"/>
+<input class="form-control mb-4" placeholder="Search by name or customer number" @bind="searchTerm" @bind:event="oninput" />
 
-@if(customers is null)
+@if (errorMessage is not null)
+{
+    <div class="alert alert-danger">@errorMessage</div>
+}
+
+@if (customers is null)
 {
     <p>Loading...</p>
 }
-else if(customers.Count == 0)
+else if (customers.Count == 0)
 {
     <p>There are no customers.</p>
 }
@@ -55,6 +61,9 @@ else
                         <td class="d-none d-md-table-cell">@customer.Address</td>
                         <td>
                             <NavLink class="btn btn-secondary" href="@($"/customers/{customer.Id}/edit")">Edit</NavLink>
+                            <AuthorizeView Roles="Admin">
+                                <button class="btn btn-sm btn-outline-danger" @onclick="() => DeleteCustomer(customer)">Delete</button>
+                            </AuthorizeView>
                         </td>
                     </tr>
                 }
@@ -62,12 +71,13 @@ else
         </table>
     }
 }
-    
 
-@code{
+    
+@code {
     private List<Customer>? customers;
 
     private string searchTerm = "";
+    private string? errorMessage;
 
     private IEnumerable<Customer> GetFilteredCustomers()
     {
@@ -79,7 +89,7 @@ else
 
         var result = new List<Customer>();
 
-        foreach(var customer in customers)
+        foreach (var customer in customers)
         {
             bool nameMatches = customer.Name.Contains(searchTerm, StringComparison.OrdinalIgnoreCase);
             bool numberMatches = customer.CustomerNumber.Contains(searchTerm);
@@ -93,6 +103,27 @@ else
     protected override async Task OnInitializedAsync()
     {
         customers = await CustomerService.GetAllAsync();
-        customers.Sort((a,b) => a.Name.CompareTo(b.Name));
+        customers.Sort((a, b) => a.Name.CompareTo(b.Name));
+    }
+
+    private async Task DeleteCustomer(Customer customer)
+    {
+        var confirmed = await JS.InvokeAsync<bool>(
+            "confirm",
+            $"Delete {customer.Name}? There is no way to undo this action.");
+
+        if (!confirmed)
+            return;
+
+        errorMessage = null;
+
+        var deleted = await CustomerService.DeleteCustomerAsync(customer.Id);
+        if (!deleted)
+        {
+            errorMessage = "The customer could not be deleted.";
+            return;
+        }
+
+        customers = await CustomerService.GetAllAsync();
     }
 }

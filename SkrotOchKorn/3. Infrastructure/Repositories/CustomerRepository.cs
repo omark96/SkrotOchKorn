@@ -56,4 +56,16 @@ public class CustomerRepository(ApplicationDbContext context) : ICustomerReposit
         context.Customers.Update(customer);
         return await SaveChangesAsync();
     }
+
+    public async Task<bool> DeleteAsync(Customer customer)
+    {
+        var user = await context.Users.FirstOrDefaultAsync(u => u.Id == customer.UserId);
+
+        if (user is not null)
+            context.Users.Remove(user);
+        else
+            context.Customers.Remove(customer);
+
+        return await SaveChangesAsync();
+    }
 }

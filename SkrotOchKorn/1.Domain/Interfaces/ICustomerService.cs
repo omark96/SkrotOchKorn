@@ -16,4 +16,5 @@ public interface ICustomerService
     Task<Customer?> GetCustomerByIdAsync(int id);
     Task<bool> UpdatePhoneNumberAsync(string userId, string phoneNumber);
     Task<bool> UpdateCustomerAsync(EditCustomerDTO dto);
+    Task<bool> DeleteCustomerAsync(int customerId);
 }
