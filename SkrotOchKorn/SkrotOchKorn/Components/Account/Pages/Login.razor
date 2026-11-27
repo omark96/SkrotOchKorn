@@ -8,6 +8,7 @@
 @inject ILogger<Login> Logger
 @inject NavigationManager NavigationManager
 @inject IdentityRedirectManager RedirectManager
+@inject UserManager<ApplicationUser> UserManager
 
 <PageTitle>Log in</PageTitle>
 
@@ -88,7 +89,26 @@
         if (result.Succeeded)
         {
             Logger.LogInformation("User logged in.");
+
+            var user = await UserManager.FindByEmailAsync(Input.Email);
+
+            if (user != null && string.IsNullOrEmpty(ReturnUrl))
+    {
+                if (await UserManager.IsInRoleAsync(user, "Admin"))
+                {
+                    RedirectManager.RedirectTo("employee-register");
+                    return;
+                }
+
+                if (await UserManager.IsInRoleAsync(user, "Employee"))
+                {
+                    RedirectManager.RedirectTo("employee-assignments");
+                    return;
+                }
+    }
+           
             RedirectManager.RedirectTo(ReturnUrl);
+
         }
         else if (result.IsLockedOut)
         {
