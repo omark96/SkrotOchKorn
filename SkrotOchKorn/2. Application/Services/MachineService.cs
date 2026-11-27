@@ -29,11 +29,11 @@ public class MachineService(IMachineRepository machineRepository, IEmployeeRepos
 
         List<MachineHoursMachineDTO> machineDTOs = [];
 
-        foreach(var machine in machines)
+        foreach (var machine in machines)
         {
             MachineHoursMachineDTO machineDto = new();
 
-            foreach(var booking in machine.Bookings)
+            foreach (var booking in machine.Bookings)
             {
                 MachineHoursCustomerDTO customerDto = new()
                 {
@@ -48,10 +48,10 @@ public class MachineService(IMachineRepository machineRepository, IEmployeeRepos
                     StartTime = booking.StartTime,
                     EndTime = booking.EndTime,
                     BookedPricePerHour = booking.BookedPricePerHour
-                    
+
                 };
 
-                if(booking.StartTime.Date >= startDate.Date && booking.StartTime.Date <= endDate.Date)
+                if (booking.StartTime.Date >= startDate.Date && booking.StartTime.Date <= endDate.Date)
                 {
                     machineDto.Bookings.Add(bookingDto);
                     machineDto.Id = machine.Id;
@@ -60,8 +60,8 @@ public class MachineService(IMachineRepository machineRepository, IEmployeeRepos
                 }
 
             }
-            
-            if(machineDto.Bookings.Count > 0)
+
+            if (machineDto.Bookings.Count > 0)
             {
                 machineDTOs.Add(machineDto);
             }
@@ -120,28 +120,38 @@ public class MachineService(IMachineRepository machineRepository, IEmployeeRepos
         return await machineRepository.GetByIdAsync(id);
     }
 
-    public async Task UpdateAsync(string name, decimal pph, int id)
-    {
-        await machineRepository.UpdateAsync(name, pph, id);
-    }
-
     public async Task<Machine?> CreateMachineAsync(CreateMachineDTO machineDto)
     {
-        
-            var newMachine = new Machine()
-            {
-                Name = machineDto.Name,
-                PricePerHour = machineDto.PricePerHour,
-                ImageUrl = machineDto.ImgUrl,
-                EmployeeId = machineDto.MachineOperatorId,
+        var newMachine = new Machine()
+        {
+            Name = machineDto.Name,
+            PricePerHour = machineDto.PricePerHour,
+            ImageUrl = machineDto.ImgUrl,
+            EmployeeId = machineDto.MachineOperatorId,
 
-            };
+        };
 
-            return await machineRepository.CreateAsync(newMachine);
+        return await machineRepository.CreateAsync(newMachine);
     }
 
     public async Task<Machine?> GetByIdWithBookingAndCustomersAsync(int id)
     {
         return await machineRepository.GetByIdWithBookingAndCustomersAsync(id);
+    }
+
+    public async Task<bool> UpdateAsync(EditMachineDTO machineDTO)
+    {
+        var machine = await machineRepository.GetByIdAsync(machineDTO.Id);
+        if (machine is null)
+        {
+            return false;
+        }
+
+        machine.Name = machineDTO.Name;
+        machine.PricePerHour = machineDTO.PricePerHour;
+        machine.ImageUrl = machineDTO.ImgUrl;
+        machine.EmployeeId = machineDTO.MachineOperatorId;
+
+        return await machineRepository.UpdateAsync(machine);
     }
 }

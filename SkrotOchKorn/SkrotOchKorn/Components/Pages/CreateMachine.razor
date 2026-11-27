@@ -1,52 +1,54 @@
 ﻿@page "/create-machine"
+@rendermode InteractiveServer
+@attribute [Authorize(Roles = "Admin")]
+
 @using Domain.DTOs
 @using Domain.Entities
 @using Domain.Interfaces
-@rendermode InteractiveServer
+@using Microsoft.AspNetCore.Authorization
+
 @inject IMachineService machineService
 @inject IEmployeeService employeeService
 @inject IWebHostEnvironment env
 @inject NavigationManager Navigation
 
 <h3 class="text-center m-3">Create new machine</h3>
+<EditForm Model="@MachineDTO" OnValidSubmit="() => Create()">
+	<DataAnnotationsValidator />
 
+	<label class="form-label">Name:</label>
+	<InputText class="form-control mb-3" @bind-Value="MachineDTO.Name" />
+	<ValidationMessage For="(()=>MachineDTO.Name)" class="text-danger" />
 
+	<label class="form-label ">Hourly price:</label>
+	<InputNumber class="form-control mb-3" @bind-Value="MachineDTO.PricePerHour" />
+	<ValidationMessage For="@(() => MachineDTO.PricePerHour)" class="text-danger" />
 
-	<EditForm Model="@MachineDTO" OnValidSubmit="() => Create()">
-		<DataAnnotationsValidator />
+	<label class="form-label">(Optional) Upload an image:</label>
+	<InputFile class="form-control mb-3" OnChange="HandleImageChange" accept=".jpg, .jpeg, .png" />
+	@if(UploadError != null)
+	{
+		<div class="alert alert-danger">@UploadError</div>
+	}
 
-		<label class="form-label">Name:</label>
-		<InputText class="form-control mb-3" @bind-Value="MachineDTO.Name" />
-		<ValidationMessage For="(()=>MachineDTO.Name)" class="text-danger" />
-
-		<label class="form-label ">Hourly price:</label>
-		<InputNumber class="form-control mb-3" @bind-Value="MachineDTO.PricePerHour" />
-		<ValidationMessage For="@(() => MachineDTO.PricePerHour)" class="text-danger" />
-
-		<label class="form-label">(Optional) Upload an image:</label>
-		<InputFile class="form-control mb-3" OnChange="HandleImageChange" accept=".jpg, .jpeg, .png" />
-		@if(UploadError != null)
+	<label class="form-label">(Optional) Choose an Operator:</label>
+	<InputSelect class="form-select mb-3" @bind-Value="MachineDTO.MachineOperatorId">
+		<option value="">-- Unassigned --</option>
+		@foreach (var ope in MachineOperators)
 		{
-			<div class="alert alert-danger">@UploadError</div>
-		}
-
-		<label class="form-label">(Optional) Choose an Operator:</label>
-		<InputSelect class="form-select mb-3" @bind-Value="MachineDTO.MachineOperatorId">
-			<option value="">-- Unassigned --</option>
-			@foreach (var ope in MachineOperators)
-			{
 			
-				<option value="@ope.Id">@ope.Name</option>
-			}
-		</InputSelect>
-
-		@if(CreateResponse != null)
-		{
-			<div class="alert alert-danger">@CreateResponse</div>
+			<option value="@ope.Id">@ope.Name</option>
 		}
+	</InputSelect>
 
-		<button class="btn btn-primary mb-3" type="submit">Create machine</button>
-	</EditForm>
+	@if(CreateResponse != null)
+	{
+		<div class="alert alert-danger">@CreateResponse</div>
+	}
+
+	<button class="btn btn-primary" type="submit">Create machine</button>
+	<a href="machines" class="btn btn-secondary">Cancel</a>
+</EditForm>
 
 @code {
 	private CreateMachineDTO MachineDTO = new();
@@ -92,8 +94,7 @@
 
 		if(UploadedImage == null)
 		{
-			UploadError = "No file uploaded";
-			return false;
+			return true;
 		}
 
 		long maxFileSize = 5 * 1024 * 1024;

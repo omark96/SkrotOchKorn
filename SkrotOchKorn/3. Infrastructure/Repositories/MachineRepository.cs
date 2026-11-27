@@ -52,16 +52,17 @@ public class MachineRepository(ApplicationDbContext context) : IMachineRepositor
         return dailyBookings;
     }
 
-    public async Task UpdateAsync(string name, decimal pph, int id)
+    public async Task<bool> UpdateAsync(Machine machine)
     {
-        var machine = await GetByIdAsync(id);
-
-        if (machine != null)
+        try
         {
-            machine.Name = name;
-            machine.PricePerHour = pph;
-
+            context.Update(machine);
             await context.SaveChangesAsync();
+            return true;
+        }
+        catch
+        {
+            return false;
         }
 
     }
@@ -70,9 +71,9 @@ public class MachineRepository(ApplicationDbContext context) : IMachineRepositor
     {
         try
         {
-           await context.Machines.AddAsync(newMachine);
-           await context.SaveChangesAsync();
-           return newMachine;
+            await context.Machines.AddAsync(newMachine);
+            await context.SaveChangesAsync();
+            return newMachine;
         }
         catch
         {

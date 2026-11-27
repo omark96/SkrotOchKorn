@@ -9,6 +9,6 @@ public interface IMachineRepository
     Task<List<Machine>> GetAllWithBookingsAndCustomersAsync();
     Task<Machine?> GetByIdAsync(int id);
     Task<Machine?> GetByIdWithBookingAndCustomersAsync(int id);
-    Task UpdateAsync(string name, decimal pph, int id);
+    Task<bool> UpdateAsync(Machine machine);
     Task<Machine?> CreateAsync(Machine newMachine);
 }
