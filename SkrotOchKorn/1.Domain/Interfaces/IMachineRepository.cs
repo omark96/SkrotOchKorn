@@ -10,4 +10,5 @@ public interface IMachineRepository
     Task<Machine?> GetByIdAsync(int id);
     Task<Machine?> GetByIdWithBookingAndCustomersAsync(int id);
     Task UpdateAsync(string name, decimal pph, int id);
+    Task<Machine?> CreateAsync(Machine newMachine);
 }

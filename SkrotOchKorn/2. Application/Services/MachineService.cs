@@ -5,7 +5,7 @@ using Domain.ViewModels;
 
 namespace Application.Services;
 
-public class MachineService(IMachineRepository machineRepository) : IMachineService
+public class MachineService(IMachineRepository machineRepository, IEmployeeRepository employeeRepository) : IMachineService
 {
     public decimal CalculateTotalPrice(Machine machine, DateTime start, DateTime end)
     {
@@ -123,6 +123,21 @@ public class MachineService(IMachineRepository machineRepository) : IMachineServ
     public async Task UpdateAsync(string name, decimal pph, int id)
     {
         await machineRepository.UpdateAsync(name, pph, id);
+    }
+
+    public async Task<Machine?> CreateMachineAsync(CreateMachineDTO machineDto)
+    {
+        
+            var newMachine = new Machine()
+            {
+                Name = machineDto.Name,
+                PricePerHour = machineDto.PricePerHour,
+                ImageUrl = machineDto.ImgUrl,
+                EmployeeId = machineDto.MachineOperatorId,
+
+            };
+
+            return await machineRepository.CreateAsync(newMachine);
     }
 
     public async Task<Machine?> GetByIdWithBookingAndCustomersAsync(int id)

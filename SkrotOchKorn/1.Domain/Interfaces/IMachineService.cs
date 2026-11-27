@@ -6,6 +6,7 @@ namespace Domain.Interfaces;
 
 public interface IMachineService
 {
+    Task<Machine?> CreateMachineAsync(CreateMachineDTO machineDto);
     Task<List<BookingGridMachineVM>> GetDailyBookingsAsync(DateOnly selectedDate);
     Task<List<Machine>> GetAllAsync();
     Task<List<MachineHoursMachineDTO>> GetAllMachineDataAsync(DateTime startDate, DateTime endDate);
