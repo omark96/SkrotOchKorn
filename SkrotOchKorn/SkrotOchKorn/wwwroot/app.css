@@ -1,4 +1,4 @@
-:root{
+:root {
     --sk-primary-bg: #FFCD11;
     --sk-primary-darker: #E1AF00;
     --sk-secondary-bg: #4B913B;
@@ -45,11 +45,11 @@ h1:focus {
     text-align: start;
 }
 
-.nav-link.active{
+.nav-link.active {
     border-bottom: 2px solid var(--sk-tertiary-bg);
 }
 
-.btn-primary{
+.btn-primary {
     background-color: var(--sk-primary-bg);
     border: 2px solid var(--sk-primary-bg);
     color: black;
@@ -60,6 +60,116 @@ h1:focus {
         border: 2px solid var(--sk-primary-darker);
         color: black;
     }
+
+/*HOME PAGE*/
+.hero {
+    position: relative;
+    height: 700px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 2rem 0;
+    border-radius: 12px;
+}
+
+.background-video {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 0;
+}
+
+.hero-content {
+    position: relative;
+    z-index: 2;
+    color: white;
+    text-align: center;
+}
+
+.hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.4);
+    z-index: 1;
+}
+
+.hero-subtext {
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.section-label {
+    color: var(--sk-secondary-bg);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 0.85rem;
+    margin-bottom: 0.5rem;
+}
+
+.stat-box {
+    background: white;
+    border: 1px solid #e9ecef;
+    border-radius: 12px;
+    padding: 1.5rem 0.5rem;
+}
+
+.stat-number {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--sk-secondary-bg);
+    margin-bottom: 0.25rem;
+}
+
+.step-card {
+    position: relative;
+    background: white;
+    border-radius: 12px;
+    padding: 2rem 1.5rem 1.5rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.step-number {
+    position: absolute;
+    top: -16px;
+    left: 1.5rem;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--sk-primary-bg);
+    color: #212529;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.step-icon {
+    display: block;
+    font-size: 2rem;
+    color: var(--sk-secondary-bg);
+    margin-bottom: 0.75rem;
+}
+
+.feature-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--sk-secondary-bg) 15%, white);
+    color: var(--sk-secondary-bg);
+    font-size: 1.75rem;
+}
+
+.contact-icon {
+    color: var(--sk-secondary-bg);
+}
 
 
 .nav-item.dropdown:has(.dropdown-item.active) > .nav-link {
@@ -134,10 +244,9 @@ h1:focus {
     overflow: hidden;
     display: flex;
     align-items: center;
+    justify-content: center;
     margin: 2rem 0;
     border-radius: 12px;
-    justify-content: flex-start;
-    padding-left: 4rem;
 }
 
 .background-video {
@@ -154,7 +263,7 @@ h1:focus {
     position: relative;
     z-index: 2;
     color: white;
-    text-align: left;
+    text-align: center;
 }
 
 .hero::after {
