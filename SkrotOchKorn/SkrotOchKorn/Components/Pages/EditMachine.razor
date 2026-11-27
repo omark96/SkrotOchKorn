@@ -1,0 +1,154 @@
+﻿@page "/machines/{Id:int}/edit"
+@rendermode InteractiveServer
+@attribute [Authorize(Roles = "Admin")]
+
+@using Domain.DTOs
+@using Domain.Entities
+@using Domain.Interfaces
+@using Microsoft.AspNetCore.Authorization
+
+@inject IMachineService machineService
+@inject IEmployeeService employeeService
+@inject IWebHostEnvironment env
+@inject NavigationManager Navigation
+
+<h3 class="text-center m-3">Edit machine</h3>
+<EditForm Model="@MachineDTO" OnValidSubmit="() => Update()">
+	<DataAnnotationsValidator />
+
+	<label class="form-label">Name:</label>
+	<InputText class="form-control mb-3" @bind-Value="MachineDTO.Name" />
+	<ValidationMessage For="(()=>MachineDTO.Name)" class="text-danger" />
+
+	<label class="form-label ">Hourly price:</label>
+	<InputNumber class="form-control mb-3" @bind-Value="MachineDTO.PricePerHour" />
+	<ValidationMessage For="@(() => MachineDTO.PricePerHour)" class="text-danger" />
+
+	<label class="form-label">(Optional) Upload an image:</label>
+	<InputFile class="form-control mb-3" OnChange="HandleImageChange" accept=".jpg, .jpeg, .png" />
+	@if(UploadError != null)
+	{
+		<div class="alert alert-danger">@UploadError</div>
+	}
+
+	<label class="form-label">(Optional) Choose an Operator:</label>
+	<InputSelect class="form-select mb-3" @bind-Value="MachineDTO.MachineOperatorId">
+		<option value="">-- Unassigned --</option>
+		@foreach (var ope in MachineOperators)
+		{
+			
+			<option value="@ope.Id">@ope.Name</option>
+		}
+	</InputSelect>
+
+	@if(UpdateResponse != null)
+	{
+		<div class="alert alert-danger">@UpdateResponse</div>
+	}
+
+	<button class="btn btn-primary" type="submit">Save</button>
+	<a href="machines" class="btn btn-secondary">Cancel</a>
+</EditForm>
+
+@code {
+	[Parameter]
+	public int Id { get; set; }
+	private EditMachineDTO MachineDTO = new();
+	private List<Employee> MachineOperators = new();
+	private string? UploadError;
+	private string? UpdateResponse;
+	public IBrowserFile? UploadedImage { get; set; }
+
+	protected override async Task OnInitializedAsync()
+	{
+		MachineOperators = await employeeService.GetAllWithTitleAsync("Machine Operator");
+		MachineOperators = MachineOperators.Where(e => e.Machine == null).ToList();
+		var machine = await machineService.GetByIdAsync(Id);
+		if (machine != null)
+		{
+			MachineDTO.Id = Id;
+			MachineDTO.Name = machine.Name;
+			MachineDTO.PricePerHour = machine.PricePerHour;
+			MachineDTO.ImgUrl = machine.ImageUrl;
+			MachineDTO.MachineOperatorId = machine.EmployeeId;
+		}
+	}
+
+	private async Task Update()
+	{
+		var success = await HandleImageUpload();
+		if (!success)
+		{
+			return;			
+		}
+
+		success = await machineService.UpdateAsync(MachineDTO);
+
+		if(!success)
+		{
+			UpdateResponse = "Machine could not be Updated.";
+			return;
+		}
+
+		Navigation.NavigateTo("/machines");
+
+	}
+
+	private async Task HandleImageChange(InputFileChangeEventArgs args)
+	{
+		UploadedImage = args.File;
+	}
+
+	private async Task<bool> HandleImageUpload()
+	{
+		UploadError = null;
+
+		if(UploadedImage == null)
+		{
+			return true;
+		}
+
+
+		if(MachineDTO.ImgUrl != null)
+		{
+			var relativePath = MachineDTO.ImgUrl.TrimStart('/', '\\');
+			var oldFilePath = Path.Combine(env.WebRootPath, relativePath);
+			File.Delete(oldFilePath);
+		}
+
+		long maxFileSize = 5 * 1024 * 1024;
+
+		if(UploadedImage.Size > maxFileSize)
+		{
+			UploadError = "File size is too big. Max 5mb.";
+			return false;
+		}
+
+
+
+		var folderPath = Path.Combine(env.WebRootPath, "images", "machines");
+		var extension = Path.GetExtension(UploadedImage.Name);
+		var fileName = $"{Guid.NewGuid()}{extension}";
+		var fullPath = Path.Combine(folderPath, fileName);
+
+		Directory.CreateDirectory(folderPath);
+
+		if (!(fileName.EndsWith(".jpg") || fileName.EndsWith(".jpeg") || fileName.EndsWith(".png")))
+		{
+			UploadError = "Invalid file format.";
+			return false;
+		}
+
+		using (var stream = new FileStream(fullPath, FileMode.Create))
+		{
+			await UploadedImage.OpenReadStream(maxFileSize).CopyToAsync(stream);
+		}
+
+		MachineDTO.ImgUrl = $"/images/machines/{fileName}";
+		return true;
+	}
+}
+
+@code {
+
+}

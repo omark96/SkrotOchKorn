@@ -38,11 +38,11 @@ else
             @foreach (var machine in GetFilteredMachines())
             {
                 <tr class="align-middle">
-                    <td><a href="machines/@machine.Id">@machine.Name</a></td>
+                    <td><a href="machine-details/@machine.Id">@machine.Name</a></td>
                     <td>@(machine.Employee?.Name ?? "-")</td>
                     <td>@machine.PricePerHour.ToString("#.00")</td>
                     <td>
-                        <NavLink class="btn btn-secondary" href="@($"/machine/{machine.Id}/edit")">Edit</NavLink>
+                        <NavLink class="btn btn-secondary" href="@($"/machines/{machine.Id}/edit")">Edit</NavLink>
                     </td>
                 </tr>
             }
