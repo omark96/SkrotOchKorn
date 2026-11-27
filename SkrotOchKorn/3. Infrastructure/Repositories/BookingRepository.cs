@@ -35,6 +35,7 @@ public class BookingRepository(ApplicationDbContext context) : IBookingRepositor
     {
         return await context.Bookings
             .Include(b => b.Invoice)
+            .Include(b => b.Customer)
             .FirstOrDefaultAsync(b => b.Id == id);
     }
 
