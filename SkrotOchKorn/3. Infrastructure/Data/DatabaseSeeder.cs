@@ -113,7 +113,7 @@ public class DatabaseSeeder
         if (!context.Bookings.Any())
         {
             List<string> invoiceNumbers = [];
-            for (int i = 0; i < 30; i++)
+            for (int i = 0; i < 60; i++)
             {
                 var invoiceNumber = await invoiceService.NewInvoiceNumber();
 
@@ -322,7 +322,7 @@ public class DatabaseSeeder
 
             Machine machine = new()
             {
-                Name = machineNames[machineNumber]+Random.Shared.Next(0,9999).ToString("0000"),
+                Name = machineNames[machineNumber] + Random.Shared.Next(0, 9999).ToString("0000"),
                 PricePerHour = Random.Shared.Next(1000, 2000),
                 Employee = employees[i]
             };
@@ -338,9 +338,11 @@ public class DatabaseSeeder
 
         int invoiceIndex = 0;
 
+        DateTime startDate = new(2026, 12, 1);
+
         var bookingGenerator = new Faker<Booking>()
-            .RuleFor(b => b.StartTime, f => new DateTime(2026, 11, f.Random.Number(1, 30), f.Random.Number(8, 15), 0, 0))
-            .RuleFor(b => b.EndTime, (f, b) => new DateTime(2026, 11, b.StartTime.Day, f.Random.Number(b.StartTime.Hour + 1, 16), 0, 0))
+            .RuleFor(b => b.StartTime, f => startDate.AddDays(invoiceIndex).AddHours(f.Random.Number(8, 15)))
+            .RuleFor(b => b.EndTime, (f, b) => new DateTime(b.StartTime.Year, b.StartTime.Month, b.StartTime.Day, f.Random.Number(b.StartTime.Hour + 1, 16), 0, 0))
             .RuleFor(b => b.Machine, f => f.PickRandom(machines))
             .RuleFor(b => b.Customer, f => f.PickRandom(customers))
             .RuleFor(b => b.Address, (f, b) => b.Customer.Address)
