@@ -31,6 +31,12 @@ namespace Infrastructure.Data
             builder.Entity<PayrollDetail>().Property(pd => pd.TaxRate).HasPrecision(5, 4);
             builder.Entity<ApplicationUser>().HasOne(au => au.Customer).WithOne().HasForeignKey<Customer>(c => c.UserId);
             builder.Entity<ApplicationUser>().HasOne(au => au.Employee).WithOne().HasForeignKey<Employee>(e => e.UserId);
+
+            builder.Entity<Booking>()
+                .HasOne(b => b.Customer)
+                .WithMany(c => c.Bookings)
+                .HasForeignKey(b => b.CustomerId)
+                .OnDelete(DeleteBehavior.SetNull);
         }
     }
 }

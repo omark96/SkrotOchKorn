@@ -12,8 +12,8 @@
         public int MachineId { get; set; }
         public Machine Machine { get; set; }
 
-        public int CustomerId { get; set; }
-        public Customer Customer { get; set; }
+        public int? CustomerId { get; set; }
+        public Customer? Customer { get; set; }
 
         public Invoice Invoice { get; set; }
     }
