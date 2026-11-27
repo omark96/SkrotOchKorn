@@ -2,7 +2,6 @@
 using Domain.Interfaces;
 using Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.IdentityModel.Tokens;
 
 namespace Infrastructure.Repositories;
 
@@ -10,7 +9,9 @@ public class MachineRepository(ApplicationDbContext context) : IMachineRepositor
 {
     public async Task<List<Machine>> GetAllAsync()
     {
-        return await context.Machines.ToListAsync();
+        return await context.Machines
+            .Include(m => m.Employee)
+            .ToListAsync();
     }
 
     public async Task<Machine?> GetByIdAsync(int id)
@@ -34,7 +35,7 @@ public class MachineRepository(ApplicationDbContext context) : IMachineRepositor
                 .ThenInclude(b => b.Customer)
             .FirstOrDefaultAsync(m => m.Id == id);
 
-        if(machine == null)
+        if (machine == null)
         {
             return null;
         }
@@ -55,13 +56,13 @@ public class MachineRepository(ApplicationDbContext context) : IMachineRepositor
     {
         var machine = await GetByIdAsync(id);
 
-        if(machine != null)
+        if (machine != null)
         {
             machine.Name = name;
             machine.PricePerHour = pph;
 
             await context.SaveChangesAsync();
         }
-        
+
     }
 }

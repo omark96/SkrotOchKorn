@@ -1,0 +1,80 @@
+﻿@page "/machines"
+@rendermode InteractiveServer
+
+@using Domain.Entities
+@using Domain.Interfaces
+@using Microsoft.AspNetCore.Authorization
+
+@attribute [Authorize(Roles = "Admin")]
+@inject IMachineService MachineService
+
+<PageTitle>Machines</PageTitle>
+
+<h2 class="mb-4 mt-3">Machines</h2>
+<input class="form-control mb-4" placeholder="Search by machine name" @bind="searchTerm" @bind:event="oninput" />
+
+<NavLink class="btn btn-primary mb-3" href="/create-machine"> Add new machine </NavLink>
+
+@if (machines is null)
+{
+    <p>Loading...</p>
+}
+else if (machines.Count == 0)
+{
+    <p>There are no machines.</p>
+}
+else
+{
+    <table class="table table-striped table-hover">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Operator</th>
+                <th>Price Per Hour</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var machine in GetFilteredMachines())
+            {
+                <tr class="align-middle">
+                    <td><a href="machines/@machine.Id">@machine.Name</a></td>
+                    <td>@(machine.Employee?.Name ?? "-")</td>
+                    <td>@machine.PricePerHour.ToString("#.00")</td>
+                    <td>
+                        <NavLink class="btn btn-secondary" href="@($"/machine/{machine.Id}/edit")">Edit</NavLink>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<Machine>? machines;
+
+    private string searchTerm = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        machines = await MachineService.GetAllAsync();
+        machines.Sort((a, b) => string.CompareOrdinal(a.Name, b.Name));
+    }
+
+    private IEnumerable<Machine> GetFilteredMachines()
+    {
+        if (machines is null)
+        {
+            return [];
+        }
+
+        if (String.IsNullOrWhiteSpace(searchTerm))
+        {
+            return machines;
+        }
+
+        return machines
+        .Where(m => m.Name.Contains(searchTerm, StringComparison.OrdinalIgnoreCase))
+        .ToList();
+    }
+}
