@@ -9,106 +9,119 @@
     <div class="alert alert-danger">@errorMessage</div>
 }
 
-<table class="table align-middle">
-    <thead>
-        <tr>
-            <th class="fs-5">Date</th>
-            <th class="fs-5">Time</th>
-            <th class="fs-5">Machine</th>
-            <th class="fs-5">Operator</th>
-            <th class="text-end fs-5">Hours</th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
+<ul class="nav sk-tabs mb-3">
+    <li class="nav-item">
+        <button class="nav-link @(showUpcoming ? "active" : "")" @onclick="() => showUpcoming = true">
+            Upcoming
+            <span class="tab-count">@upcoming.Count</span>
+        </button>
+    </li>
+    <li class="nav-item">
+        <button class="nav-link @(!showUpcoming ? "active" : "")" @onclick="() => showUpcoming = false">
+            History
+            <span class="tab-count">@history.Count</span>
+        </button>
+    </li>
+</ul>
 
-        <tr class="section-row">
-            <td colspan="6">Today</td>
-        </tr>
-
-        @if (today.Count == 0)
-        {
-            <tr>
-                <td colspan="6" class="text-secondary">No bookings today.</td>
-            </tr>
-        }
-
-        @foreach (var booking in today)
-        {
-            <tr class="fw-semibold">
-                <td>@booking.StartTime.ToString("yyyy-MM-dd")</td>
-                <td>@booking.StartTime.ToString("HH:mm") – @booking.EndTime.ToString("HH:mm")</td>
-                <td>@booking.Machine.Name</td>
-                <td>@(booking.Machine.Employee?.Name ?? "–")</td>
-                <td class="text-end">@Hours(booking)</td>
-                <td class="text-end">@Actions(booking)</td>
-            </tr>
-        }
-
-        <tr class="section-row">
-            <td colspan="6">Upcoming</td>
-        </tr>
-
-        @if (upcoming.Count == 0)
-        {
-            <tr>
-                <td colspan="6" class="text-secondary">No upcoming bookings.</td>
-            </tr>
-        }
-
-        @foreach (var booking in upcoming)
-        {
-            <tr>
-                <td>@booking.StartTime.ToString("yyyy-MM-dd")</td>
-                <td>@booking.StartTime.ToString("HH:mm") – @booking.EndTime.ToString("HH:mm")</td>
-                <td>@booking.Machine.Name</td>
-                <td>@(booking.Machine.Employee?.Name ?? "–")</td>
-                <td class="text-end">@Hours(booking)</td>
-                <td class="text-end">@Actions(booking)</td>
-            </tr>
-        }
-
-        <tr class="spacer-row">
-            <td colspan="6"></td>
-        </tr>
-
-        <tr class="section-row">
-            <td colspan="6">Past</td>
-        </tr>
-
-        @if (past.Count == 0)
-        {
-            <tr>
-                <td colspan="6" class="text-secondary">No past bookings.</td>
-            </tr>
-        }
-
-        @foreach (var booking in past)
-        {
-            <tr class="text-secondary">
-                <td class="opacity-50">@booking.StartTime.ToString("yyyy-MM-dd")</td>
-                <td class="opacity-50">@booking.StartTime.ToString("HH:mm") – @booking.EndTime.ToString("HH:mm")</td>
-                <td class="opacity-50">@booking.Machine.Name</td>
-                <td class="opacity-50">@(booking.Machine.Employee?.Name ?? "–")</td>
-                <td class="text-end opacity-50">@Hours(booking)</td>
-                <td class="text-end">@Actions(booking)</td>
-            </tr>
-        }
-
-    </tbody>
-</table>
-
+@if (showUpcoming)
+{
+    @if (upcoming.Count == 0)
+    {
+        <div class="empty-state">
+            <i class="bi bi-calendar-x"></i>
+            <p class="mb-0">No upcoming bookings.</p>
+        </div>
+    }
+    else
+    {
+        <table class="table align-middle bookings-table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Machine</th>
+                    <th class="d-none d-md-table-cell">Operator</th>
+                    <th class="text-end">Hours</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var booking in upcoming)
+                {
+                    <tr class="@(IsToday(booking) ? "row-today" : "")">
+                        <td>
+                            @booking.StartTime.ToString("yyyy-MM-dd")
+                            @if (IsOngoing(booking))
+                            {
+                                <span class="badge badge-ongoing ms-2">Ongoing</span>
+                            }
+                            else if (IsToday(booking))
+                            {
+                                <span class="badge badge-today ms-2">Today</span>
+                            }
+                        </td>
+                        <td>@booking.StartTime.ToString("HH:mm") – @booking.EndTime.ToString("HH:mm")</td>
+                        <td class="fw-semibold">@booking.Machine.Name</td>
+                        <td class="d-none d-md-table-cell">@(booking.Machine.Employee?.Name ?? "–")</td>
+                        <td class="text-end">@Hours(booking)</td>
+                        <td class="text-end">@Actions(booking)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+}
+else
+{
+    @if (history.Count == 0)
+    {
+        <div class="empty-state">
+            <i class="bi bi-clock-history"></i>
+            <p class="mb-0">No previous bookings.</p>
+        </div>
+    }
+    else
+    {
+        <table class="table align-middle bookings-table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Machine</th>
+                    <th class="d-none d-md-table-cell">Operator</th>
+                    <th class="text-end">Hours</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var booking in history)
+                {
+                    <tr class="row-history">
+                        <td>@booking.StartTime.ToString("yyyy-MM-dd")</td>
+                        <td>@booking.StartTime.ToString("HH:mm") – @booking.EndTime.ToString("HH:mm")</td>
+                        <td>@booking.Machine.Name</td>
+                        <td class="d-none d-md-table-cell">@(booking.Machine.Employee?.Name ?? "–")</td>
+                        <td class="text-end">@Hours(booking)</td>
+                        <td class="text-end">@Actions(booking)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+}
 
 @code {
-    [Parameter]
+    [Parameter, EditorRequired]
     public int CustomerId { get; set; }
+
     [Parameter]
     public bool AllowCancel { get; set; }
 
-    private List<Booking> past = [];
-    private List<Booking> today = [];
     private List<Booking> upcoming = [];
+    private List<Booking> history = [];
 
+    private bool showUpcoming = true;
     private string? errorMessage;
 
     protected override async Task OnParametersSetAsync()
@@ -119,28 +132,28 @@
     private async Task LoadBookingsAsync()
     {
         var bookings = await BookingService.GetCustomerBookingsAsync(CustomerId);
-
-        var tomorrowStart = DateTime.Today.AddDays(1);
-
-        past = bookings
-            .Where(b => b.EndTime <= DateTime.Now)
-            .OrderBy(b => b.StartTime)
-            .ToList();
-
-        today = bookings
-            .Where(b => b.EndTime > DateTime.Now && b.StartTime < tomorrowStart)
-            .OrderBy(b => b.StartTime)
-            .ToList();
+        var now = DateTime.Now;
 
         upcoming = bookings
-            .Where(b => b.StartTime >= tomorrowStart)
+            .Where(b => b.EndTime > now)
             .OrderBy(b => b.StartTime)
+            .ToList();
+
+        history = bookings
+            .Where(b => b.EndTime <= now)
+            .OrderByDescending(b => b.StartTime)
             .ToList();
     }
 
-    private string Hours(Booking booking)
+    private bool IsToday(Booking booking)
     {
-        return (booking.EndTime - booking.StartTime).TotalHours.ToString();
+        return booking.StartTime.Date == DateTime.Today;
+    }
+
+    private bool IsOngoing(Booking booking)
+    {
+        var now = DateTime.Now;
+        return booking.StartTime <= now && booking.EndTime > now;
     }
 
     private bool CanCancel(Booking booking)
@@ -161,9 +174,16 @@
 
         var cancelled = await BookingService.CancelBookingAsync(booking.Id, CustomerId);
         if (!cancelled)
-            errorMessage = "The booking could not be cancelled. ";
+        {
+            errorMessage = "The booking could not be cancelled.";
+        }
 
         await LoadBookingsAsync();
+    }
+
+    private string Hours(Booking booking)
+    {
+        return (booking.EndTime - booking.StartTime).TotalHours.ToString();
     }
 
     private RenderFragment Actions(Booking booking) => @<div class="d-flex justify-content-end gap-2">
@@ -178,3 +198,4 @@
         }
     </div>;
 }
+
