@@ -62,7 +62,6 @@ h1:focus {
     }
 
 
-
 .nav-item.dropdown:has(.dropdown-item.active) > .nav-link {
     border-bottom: 2px solid var(--sk-tertiary-bg);
 }
@@ -135,10 +134,8 @@ h1:focus {
     overflow: hidden;
     display: flex;
     align-items: center;
-    /*justify-content: center;*/
     margin: 2rem 0;
     border-radius: 12px;
-
     justify-content: flex-start;
     padding-left: 4rem;
 }
