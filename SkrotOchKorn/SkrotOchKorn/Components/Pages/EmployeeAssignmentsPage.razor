@@ -52,9 +52,9 @@ else
 						<td>@booking.StartTime.ToString("HH:mm")</td>
 						<td>@booking.EndTime.ToString("HH:mm")</td>
 						<td>@booking.Machine.Name</td>
-						<td>@booking.Customer.Name</td>
+						<td>@(booking.Customer?.Name ?? "Deleted customer")</td>
 						<td>@booking.Address</td>
-						<td>@booking.Customer.PhoneNumber</td>
+						<td>@(booking.Customer?.PhoneNumber ?? "-")</td>
 					</tr>
 					
 				}

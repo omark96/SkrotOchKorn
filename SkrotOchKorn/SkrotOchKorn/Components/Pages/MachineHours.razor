@@ -49,7 +49,7 @@
 						@foreach (var booking in machine.Bookings)
 						{
 							<tr>
-								<td>@booking.Customer.Name</td>
+								<td>@(booking.Customer?.Name ?? "Deleted user")</td>
 								<td>@booking.StartTime.ToString("yyyy-MM-dd HH:mm")</td>
 								<td>@booking.EndTime.ToString("yyyy-MM-dd HH:mm")</td>
 								<td>@((booking.EndTime - @booking.StartTime).TotalHours)</td>
