@@ -61,6 +61,30 @@ h1:focus {
         color: black;
     }
 
+
+
+.nav-item.dropdown:has(.dropdown-item.active) > .nav-link {
+    border-bottom: 2px solid var(--sk-tertiary-bg);
+}
+
+
+.dropdown-menu .dropdown-item.active,
+.dropdown-menu .dropdown-item:active {
+    background-color: transparent;
+    color: var(--bs-dropdown-link-color);
+    font-weight: 600;
+}
+
+
+.dropdown-menu .dropdown-item:hover,
+.dropdown-menu .dropdown-item:focus {
+    background-color: var(--bs-dropdown-link-hover-bg);
+    color: var(--bs-dropdown-link-hover-color);
+}
+
+
+
+
 /*For printing*/
 @media print {
     @page {
@@ -111,9 +135,12 @@ h1:focus {
     overflow: hidden;
     display: flex;
     align-items: center;
-    justify-content: center;
+    /*justify-content: center;*/
     margin: 2rem 0;
     border-radius: 12px;
+
+    justify-content: flex-start;
+    padding-left: 4rem;
 }
 
 .background-video {
@@ -130,7 +157,7 @@ h1:focus {
     position: relative;
     z-index: 2;
     color: white;
-    text-align: center;
+    text-align: left;
 }
 
 .hero::after {
