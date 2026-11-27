@@ -29,6 +29,7 @@ public class EmployeeRepository(ApplicationDbContext context) : IEmployeeReposit
     {
         return await context.Employees
             .Include(e => e.Title)
+            .Include(e => e.Machine)
             .Where(e => e.Title.Name == title)
             .ToListAsync();
     }

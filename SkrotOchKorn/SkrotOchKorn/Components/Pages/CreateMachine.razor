@@ -1,0 +1,129 @@
+﻿@page "/create-machine"
+@using Domain.DTOs
+@using Domain.Entities
+@using Domain.Interfaces
+@rendermode InteractiveServer
+@inject IMachineService machineService
+@inject IEmployeeService employeeService
+@inject IWebHostEnvironment env
+@inject NavigationManager Navigation
+
+<h3 class="text-center m-3">Create new machine</h3>
+
+
+
+	<EditForm Model="@MachineDTO" OnValidSubmit="() => Create()">
+		<DataAnnotationsValidator />
+
+		<label class="form-label">Name:</label>
+		<InputText class="form-control mb-3" @bind-Value="MachineDTO.Name" />
+		<ValidationMessage For="(()=>MachineDTO.Name)" class="text-danger" />
+
+		<label class="form-label ">Hourly price:</label>
+		<InputNumber class="form-control mb-3" @bind-Value="MachineDTO.PricePerHour" />
+		<ValidationMessage For="@(() => MachineDTO.PricePerHour)" class="text-danger" />
+
+		<label class="form-label">(Optional) Upload an image:</label>
+		<InputFile class="form-control mb-3" OnChange="HandleImageChange" accept=".jpg, .jpeg, .png" />
+		@if(UploadError != null)
+		{
+			<div class="alert alert-danger">@UploadError</div>
+		}
+
+		<label class="form-label">(Optional) Choose an Operator:</label>
+		<InputSelect class="form-select mb-3" @bind-Value="MachineDTO.MachineOperatorId">
+			<option value="">-- Unassigned --</option>
+			@foreach (var ope in MachineOperators)
+			{
+			
+				<option value="@ope.Id">@ope.Name</option>
+			}
+		</InputSelect>
+
+		@if(CreateResponse != null)
+		{
+			<div class="alert alert-danger">@CreateResponse</div>
+		}
+
+		<button class="btn btn-primary mb-3" type="submit">Create machine</button>
+	</EditForm>
+
+@code {
+	private CreateMachineDTO MachineDTO = new();
+	private List<Employee> MachineOperators = new();
+	private string? UploadError;
+	private string? CreateResponse;
+	public IBrowserFile? UploadedImage { get; set; }
+
+	protected override async Task OnInitializedAsync()
+	{
+		MachineOperators = await employeeService.GetAllWithTitleAsync("Machine Operator");
+		MachineOperators = MachineOperators.Where(e => e.Machine == null).ToList();
+	}
+
+	private async Task Create()
+	{
+		var success = await HandleImageUpload();
+		if (!success)
+		{
+			return;			
+		}
+
+		var newMachine = await machineService.CreateMachineAsync(MachineDTO);
+
+		if(newMachine == null)
+		{
+			CreateResponse = "Machine could not be created.";
+			return;
+		}
+
+		Navigation.NavigateTo("/machines");
+
+	}
+
+	private async Task HandleImageChange(InputFileChangeEventArgs args)
+	{
+		UploadedImage = args.File;
+	}
+
+	private async Task<bool> HandleImageUpload()
+	{
+		UploadError = null;
+
+		if(UploadedImage == null)
+		{
+			UploadError = "No file uploaded";
+			return false;
+		}
+
+		long maxFileSize = 5 * 1024 * 1024;
+
+		if(UploadedImage.Size > maxFileSize)
+		{
+			UploadError = "File size is too big. Max 5mb.";
+			return false;
+		}
+
+		var folderPath = Path.Combine(env.WebRootPath, "images", "machines");
+		Directory.CreateDirectory(folderPath);
+
+
+		var extension = Path.GetExtension(UploadedImage.Name);
+		var fileName = $"{Guid.NewGuid()}{extension}";
+		var fullPath = Path.Combine(folderPath, fileName);
+
+		if (!(fileName.EndsWith(".jpg") || fileName.EndsWith(".jpeg") || fileName.EndsWith(".png")))
+		{
+			UploadError = "Invalid file format.";
+			return false;
+		}
+
+		using (var stream = new FileStream(fullPath, FileMode.Create))
+		{
+			await UploadedImage.OpenReadStream(maxFileSize).CopyToAsync(stream);
+		}
+
+		MachineDTO.ImgUrl = $"/images/machines/{fileName}";
+		return true;
+	}
+}

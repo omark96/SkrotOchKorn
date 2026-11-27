@@ -88,6 +88,7 @@ namespace SkrotOchKorn
             app.UseAntiforgery();
 
             app.MapStaticAssets();
+            app.UseStaticFiles();
             app.MapRazorComponents<App>()
                 .AddInteractiveServerRenderMode();
 

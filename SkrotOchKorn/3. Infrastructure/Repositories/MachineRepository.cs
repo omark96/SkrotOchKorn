@@ -65,4 +65,18 @@ public class MachineRepository(ApplicationDbContext context) : IMachineRepositor
         }
 
     }
+
+    public async Task<Machine?> CreateAsync(Machine newMachine)
+    {
+        try
+        {
+           await context.Machines.AddAsync(newMachine);
+           await context.SaveChangesAsync();
+           return newMachine;
+        }
+        catch
+        {
+            return null;
+        }
+    }
 }
