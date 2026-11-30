@@ -1,4 +1,4 @@
-﻿@page "/employee-register"
+﻿@page "/employees"
 @attribute [Authorize(Roles = "Admin")] 
 @rendermode InteractiveServer
 
@@ -58,7 +58,7 @@ else
 					<tr class="align-middle">
 						<td>@employee.EmployeeNumber</td>
 						<td>
-							<NavLink href="@($"/employee-register-details/{employee.Id}")">@employee.Name</NavLink>
+							<NavLink href="@($"/employee-details/{employee.Id}")">@employee.Name</NavLink>
 						</td>
 						<td>@employee.Email</td>
 						<td>@employee.PhoneNumber</td>

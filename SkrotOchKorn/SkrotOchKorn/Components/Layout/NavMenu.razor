@@ -42,7 +42,7 @@
                                 </a>
                                 <ul class="dropdown-menu" aria-labelledby="employeesDropdown">
                                     <li>
-                                        <NavLink class="dropdown-item" href="employee-register" Match="NavLinkMatch.All">Employee register</NavLink>
+                                        <NavLink class="dropdown-item" href="employees" Match="NavLinkMatch.All">Employee list</NavLink>
                                     </li>
                                     <li>
                                         <NavLink class="dropdown-item" href="employee-hours" Match="NavLinkMatch.All">Employee hours</NavLink>
@@ -50,12 +50,21 @@
                                 </ul>
                             </li>
 
-                            <li>
-                                <NavLink class="nav-link" href="machines" Match="NavLinkMatch.All">Machines</NavLink>
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" id="machinesDropdown" role="button"
+                                   data-bs-toggle="dropdown" aria-expanded="false">
+                                    Machines
+                                </a>
+                                <ul class="dropdown-menu" aria-labelledby="machinesDropdown">
+                                    <li>
+                                    <NavLink class="dropdown-item" href="machines" Match="NavLinkMatch.All">Machine list</NavLink>
+                                    </li>
+                                    <li>
+                                    <NavLink class="dropdown-item" href="machine-bookings" Match="NavLinkMatch.All">Machine bookings</NavLink>
+                                    </li>
+                                </ul>
                             </li>
-                            <li>
-                                <NavLink class="nav-link" href="machine-hours" Match="NavLinkMatch.All">Machine hours</NavLink>
-                            </li>
+
                         </Authorized>
                     </AuthorizeView>
 

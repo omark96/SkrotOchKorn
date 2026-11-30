@@ -96,7 +96,7 @@
     {
                 if (await UserManager.IsInRoleAsync(user, "Admin"))
                 {
-                    RedirectManager.RedirectTo("employee-register");
+                    RedirectManager.RedirectTo("employees");
                     return;
                 }
 
