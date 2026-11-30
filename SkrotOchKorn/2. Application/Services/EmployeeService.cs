@@ -64,7 +64,7 @@ public class EmployeeService(IEmployeeRepository employeeRepository) : IEmployee
 
         var payrollDetail = new PayrollDetail()
         {
-            Salary = dto.Salaray,
+            Salary = dto.Salary,
             BankAccount = dto.BankAccount,
             TaxRate = dto.TaxRate
         };
@@ -90,11 +90,18 @@ public class EmployeeService(IEmployeeRepository employeeRepository) : IEmployee
 
     public async Task<bool> UpdateEmployeeAsync(UpdateEmployeeDto dto)
     {
-
         var employee = await employeeRepository.GetEmployeeByIdAsync(dto.Id);
         if(employee == null)
         {
             return false;
+        }
+
+        if (employee.PayrollDetail is null)
+        {
+            employee.PayrollDetail = new PayrollDetail()
+            {
+                EmployeeId = dto.Id
+            };
         }
 
         employee.Name = dto.Name;
@@ -102,9 +109,11 @@ public class EmployeeService(IEmployeeRepository employeeRepository) : IEmployee
         employee.EmploymentDate = dto.EmploymentDate;
         employee.TitleId = dto.TitleId;
         employee.EmploymentTypeId = dto.EmploymentTypeId;
+        employee.PayrollDetail.Salary = dto.Salary;
+        employee.PayrollDetail.BankAccount = dto.BankAccount;
+        employee.PayrollDetail.TaxRate = dto.TaxRate / 100;
 
         return await employeeRepository.UpdateEmployeeAsync(employee);
-
     }
 
     public async Task<bool> DeleteEmployeeAsync(int employeeId)

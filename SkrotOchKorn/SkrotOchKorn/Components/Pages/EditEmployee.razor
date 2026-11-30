@@ -58,6 +58,18 @@ else
 		<InputDate class="form-control" @bind-Value="employeeEdit.EmploymentDate" />
 		<ValidationMessage For="() => employeeEdit.EmploymentDate" />
 
+		<label class="form-label">Monthly salary:</label>
+		<InputNumber class="form-control mb-3" @bind-Value="employeeEdit.Salary" />
+		<ValidationMessage For="() => employeeEdit.Salary" />
+
+		<label class="form-label">Bank Account:</label>
+		<InputText class="form-control mb-3" @bind-Value="employeeEdit.BankAccount" />
+		<ValidationMessage For="() => employeeEdit.BankAccount" />
+
+		<label class="form-label">Tax rate(%):</label>
+		<InputNumber class="form-control mb-3" @bind-Value="employeeEdit.TaxRate"></InputNumber>
+		<ValidationMessage For="() => employeeEdit.TaxRate" />
+
 		<label class="form-label">Title:</label>
 		<InputSelect class="form-control" @bind-Value="employeeEdit.TitleId">
 			<option value="0"> - Select title - </option>
@@ -115,6 +127,9 @@ else
 					Email = employee.Email,
 					PhoneNumber = employee.PhoneNumber,
 					EmploymentDate = employee.EmploymentDate,
+					Salary = employee.PayrollDetail.Salary,
+					BankAccount = employee.PayrollDetail.BankAccount,
+					TaxRate = employee.PayrollDetail.TaxRate * 100,
 					TitleId = employee.TitleId,
 					EmploymentTypeId = employee.EmploymentTypeId
 				};
@@ -137,8 +152,10 @@ else
 				PhoneNumber = employeeEdit.PhoneNumber,
 				EmploymentDate = employeeEdit.EmploymentDate,
 				TitleId = employeeEdit.TitleId,
-				EmploymentTypeId = employeeEdit.EmploymentTypeId
-
+				EmploymentTypeId = employeeEdit.EmploymentTypeId,
+				Salary = employeeEdit.Salary,
+				BankAccount = employeeEdit.BankAccount,
+				TaxRate = employeeEdit.TaxRate
 			};
 
 		var updated = await EmployeeService.UpdateEmployeeAsync(dto);
@@ -242,6 +259,18 @@ else
 
 		[Range(1, int.MaxValue, ErrorMessage = "Select an employment type.")]
 		public int EmploymentTypeId { get; set; }
+
+		[Required(ErrorMessage = "Bank account is required.")]
+		[RegularExpression(@"^\d{8}$", ErrorMessage = "Bank account must be exactly 8 characters")]
+		public string BankAccount { get; set; }
+
+		[Required(ErrorMessage = "Salary is required.")]
+		[Range(0, (double)decimal.MaxValue, ErrorMessage = "Salary cannot be negative.")]
+		public decimal Salary { get; set; }
+
+		[Required(ErrorMessage = "Tax rate is required")]
+		[Range(0.1, 100, ErrorMessage = "Tax rate be zero and cannot exceed 100%")]
+		public decimal TaxRate { get; set; } = 32m;
 	}
 
 }
