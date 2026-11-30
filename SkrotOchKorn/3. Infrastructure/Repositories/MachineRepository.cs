@@ -32,11 +32,13 @@ public class MachineRepository(ApplicationDbContext context) : IMachineRepositor
             .ToListAsync();
     }
 
-    public async Task<Machine?> GetByIdWithBookingAndCustomersAsync(int id)
+    public async Task<Machine?> GetByIdWithDetailsAsync(int id)
     {
         var machine = await context.Machines
             .Include(m => m.Bookings)
                 .ThenInclude(b => b.Customer)
+            .Include(m => m.Bookings)
+                .ThenInclude(b => b.Invoice)
             .FirstOrDefaultAsync(m => m.Id == id);
 
         if (machine == null)

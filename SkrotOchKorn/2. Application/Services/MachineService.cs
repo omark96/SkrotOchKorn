@@ -22,7 +22,7 @@ public class MachineService(IMachineRepository machineRepository, IEmployeeRepos
     {
         var machine = await machineRepository.GetByIdAsync(id);
 
-        if(machine == null)
+        if (machine == null)
         {
             return null;
         }
@@ -74,7 +74,7 @@ public class MachineService(IMachineRepository machineRepository, IEmployeeRepos
                 if (booking.StartTime.Date >= startDate.Date && booking.StartTime.Date <= endDate.Date)
                 {
                     machineDto.Bookings.Add(bookingDto);
-                    
+
                 }
 
             }
@@ -82,7 +82,7 @@ public class MachineService(IMachineRepository machineRepository, IEmployeeRepos
             machineDto.Name = machine.Name;
             machineDto.PricePerHour = machine.PricePerHour;
             machineDTOs.Add(machineDto);
-            
+
         }
 
         return machineDTOs;
@@ -154,7 +154,7 @@ public class MachineService(IMachineRepository machineRepository, IEmployeeRepos
 
     public async Task<Machine?> GetByIdWithBookingAndCustomersAsync(int id)
     {
-        return await machineRepository.GetByIdWithBookingAndCustomersAsync(id);
+        return await machineRepository.GetByIdWithDetailsAsync(id);
     }
 
     public async Task<bool> UpdateAsync(EditMachineDTO machineDTO)
@@ -171,5 +171,41 @@ public class MachineService(IMachineRepository machineRepository, IEmployeeRepos
         machine.EmployeeId = machineDTO.MachineOperatorId;
 
         return await machineRepository.UpdateAsync(machine);
+    }
+
+    public async Task<MachineHoursMachineDTO> GetMachineDataAsync(int id, DateTime startDate, DateTime endDate)
+    {
+        var machine = await machineRepository.GetByIdWithDetailsAsync(id);
+
+        MachineHoursMachineDTO machineDto = new();
+
+        foreach (var booking in machine.Bookings)
+        {
+            MachineHoursCustomerDTO customerDto = new()
+            {
+                Id = booking.Customer?.Id ?? 0,
+                Name = booking.Customer?.Name ?? "Deleted customer"
+            };
+
+            MachineHoursBookingDTO bookingDto = new()
+            {
+                Id = booking.Id,
+                Customer = customerDto,
+                StartTime = booking.StartTime,
+                EndTime = booking.EndTime,
+                BookedPricePerHour = booking.BookedPricePerHour,
+                InvoiceId = booking.Invoice.Id
+            };
+
+            if (booking.StartTime.Date >= startDate.Date && booking.StartTime.Date <= endDate.Date)
+            {
+                machineDto.Bookings.Add(bookingDto);
+            }
+        }
+        machineDto.Id = machine.Id;
+        machineDto.Name = machine.Name;
+        machineDto.PricePerHour = machine.PricePerHour;
+
+        return machineDto;
     }
 }

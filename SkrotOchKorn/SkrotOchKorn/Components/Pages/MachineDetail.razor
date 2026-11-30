@@ -15,6 +15,61 @@
 	<div class="d-flex justify-content-center align-items-center">
 		<MachineDetailsCard MachineDto="Machine"></MachineDetailsCard>
 	</div>
+	@if(MachineBookings is not null)
+	{
+		<div class="mx-auto border d-flex flex-column align-items-center my-3 p-2" style="max-width: 450px;">
+			<div class="d-flex justify-content-center align-items-center gap-4">
+				<div class="d-flex align-items-center gap-2">
+					<label for="startDate" class="fw-semibold mb-0">From</label>
+					<input id="startDate" type="date" class="form-control" @bind="startDate" @bind:after="FetchMachineAsync" />
+				</div>
+				<div class="d-flex align-items-center gap-2">
+					<label for="endDate" class="fw-semibold mb-0">To</label>
+					<input id="endDate" type="date" class="form-control" @bind="endDate" @bind:after="FetchMachineAsync" />
+				</div>
+			</div>
+		</div>
+	<div class="table-container shadow border p-2 mb-4">
+		<table class="table table-bordered table-striped table-hover" style="table-layout: fixed; width: 100%">
+			<thead>
+				<tr>
+					<th>Customer</th>
+					<th>Start time</th>
+					<th>End time</th>
+					<th>Hours</th>
+					<th>Earned</th>
+					<th></th>
+				</tr>
+			</thead>
+			<tbody>
+
+				@foreach (var booking in MachineBookings.Bookings)
+				{
+					<tr>
+						<td>@(booking.Customer?.Name ?? "Deleted user")</td>
+						<td>@booking.StartTime.ToString("yyyy-MM-dd HH:mm")</td>
+						<td>@booking.EndTime.ToString("yyyy-MM-dd HH:mm")</td>
+						<td>@((booking.EndTime - @booking.StartTime).TotalHours)</td>
+						<td>@((booking.BookedPricePerHour * (decimal)(booking.EndTime - booking.StartTime).TotalHours).ToString("F0")) sek</td>
+						<td>
+							<a href="invoices/@booking.InvoiceId" target="_blank" class="btn btn-sm btn-outline-secondary">Invoice</a>
+						</td>
+
+					</tr>
+				}
+				<tr>
+					<th>Total</th>
+					<td>-</td>
+					<td>-</td>
+					<th>@(CalculateTotalHours(MachineBookings.Bookings))</th>
+					<th>@(CalculateTotalSek(MachineBookings.Bookings).ToString("F0")) sek</th>
+					<td></td>
+				</tr>
+			</tbody>
+
+		</table>
+	</div>
+	}
 }
 else
 {
@@ -25,9 +80,43 @@ else
 	[Parameter]
 	public int Id { get; set; }
 	public MachineCardDTO? Machine { get; set; }
+	public MachineHoursMachineDTO MachineBookings { get; set; }
+	private DateTime startDate { get; set; } = DateTime.UtcNow;
+	private DateTime endDate { get; set; } = DateTime.UtcNow.AddDays(30);
 
 	protected override async Task OnInitializedAsync()
 	{
 		Machine = await machineService.GetMachineCardById(Id);
+		await FetchMachineAsync();
+	}
+
+	private async Task FetchMachineAsync()
+	{
+		MachineBookings = await machineService.GetMachineDataAsync(Id, startDate, endDate);
+	}
+
+	private decimal CalculateTotalSek(List<MachineHoursBookingDTO> bookings)
+	{
+		decimal totalEarnings = 0;
+
+		foreach(var booking in bookings)
+		{
+			totalEarnings += (booking.BookedPricePerHour*(decimal)(booking.EndTime - booking.StartTime).TotalHours);
+		}
+
+		return totalEarnings;
+
+	}
+
+	private double CalculateTotalHours(List<MachineHoursBookingDTO> bookings) 
+	{
+		double totalHours = 0;
+
+		foreach(var booking in bookings)
+		{
+			totalHours += (booking.EndTime - booking.StartTime).TotalHours;
+		}
+
+		return totalHours;
 	}
 }
