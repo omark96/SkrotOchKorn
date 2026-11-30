@@ -34,7 +34,7 @@
 		{
 			<div class="table-container shadow border p-2 mb-4">
 				<div class="mb-4 fs-4">
-					<a href="machine-details/@machine.Id">@machine.Name #@machine.Id</a>
+					<a href="machine-details/@machine.Id">@machine.Name</a>
 				</div>
 				<table class="table table-bordered table-striped table-hover" style="table-layout: fixed; width: 100%">
 					<thead>
@@ -44,6 +44,7 @@
 							<th>End time</th>
 							<th>Hours</th>
 							<th>Earned</th>
+							<th></th>
 						</tr>
 					</thead>
 					<tbody>
@@ -56,6 +57,10 @@
 								<td>@booking.EndTime.ToString("yyyy-MM-dd HH:mm")</td>
 								<td>@((booking.EndTime - @booking.StartTime).TotalHours)</td>
 								<td>@((booking.BookedPricePerHour * (decimal)(booking.EndTime - booking.StartTime).TotalHours).ToString("F0")) sek</td>
+								<td>
+									<a href="invoices/@booking.InvoiceId" target="_blank" class="btn btn-sm btn-outline-secondary">Invoice</a>
+								</td>
+
 							</tr>
 						}
 						<tr>

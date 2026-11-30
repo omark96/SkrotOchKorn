@@ -7,4 +7,5 @@ public class MachineHoursBookingDTO
     public DateTime EndTime { get; set; }
     public decimal BookedPricePerHour { get; set; }
     public MachineHoursCustomerDTO Customer { get; set; }
+    public int InvoiceId { get; set; }
 }

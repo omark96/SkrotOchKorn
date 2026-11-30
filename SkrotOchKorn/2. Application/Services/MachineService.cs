@@ -20,12 +20,12 @@ public class MachineService(IMachineRepository machineRepository, IEmployeeRepos
 
     public async Task<List<Machine>> GetAllWithBookingsAndCustomersAsync()
     {
-        return await machineRepository.GetAllWithBookingsAndCustomersAsync();
+        return await machineRepository.GetAllWithDetailsAsync();
     }
 
     public async Task<List<MachineHoursMachineDTO>> GetAllMachineDataAsync(DateTime startDate, DateTime endDate)
     {
-        var machines = await machineRepository.GetAllWithBookingsAndCustomersAsync();
+        var machines = await machineRepository.GetAllWithDetailsAsync();
 
         List<MachineHoursMachineDTO> machineDTOs = [];
 
@@ -47,8 +47,8 @@ public class MachineService(IMachineRepository machineRepository, IEmployeeRepos
                     Customer = customerDto,
                     StartTime = booking.StartTime,
                     EndTime = booking.EndTime,
-                    BookedPricePerHour = booking.BookedPricePerHour
-
+                    BookedPricePerHour = booking.BookedPricePerHour,
+                    InvoiceId = booking.Invoice.Id
                 };
 
                 if (booking.StartTime.Date >= startDate.Date && booking.StartTime.Date <= endDate.Date)

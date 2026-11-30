@@ -19,11 +19,14 @@ public class MachineRepository(ApplicationDbContext context) : IMachineRepositor
         return await context.Machines.FirstOrDefaultAsync(m => m.Id == id);
     }
 
-    public async Task<List<Machine>> GetAllWithBookingsAndCustomersAsync()
+    public async Task<List<Machine>> GetAllWithDetailsAsync()
     {
+
         return await context.Machines
             .Include(m => m.Bookings)
                 .ThenInclude(b => b.Customer)
+            .Include(m => m.Bookings)
+                .ThenInclude(b => b.Invoice)
             .OrderBy(m => m.Name)
             .ToListAsync();
     }

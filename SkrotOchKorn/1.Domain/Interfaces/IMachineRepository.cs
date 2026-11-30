@@ -6,7 +6,7 @@ public interface IMachineRepository
 {
     Task<List<Machine>> GetDailyBookingsAsync(DateOnly selectedDate);
     Task<List<Machine>> GetAllAsync();
-    Task<List<Machine>> GetAllWithBookingsAndCustomersAsync();
+    Task<List<Machine>> GetAllWithDetailsAsync();
     Task<Machine?> GetByIdAsync(int id);
     Task<Machine?> GetByIdWithBookingAndCustomersAsync(int id);
     Task<bool> UpdateAsync(Machine machine);
