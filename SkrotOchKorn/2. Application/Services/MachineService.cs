@@ -54,17 +54,15 @@ public class MachineService(IMachineRepository machineRepository, IEmployeeRepos
                 if (booking.StartTime.Date >= startDate.Date && booking.StartTime.Date <= endDate.Date)
                 {
                     machineDto.Bookings.Add(bookingDto);
-                    machineDto.Id = machine.Id;
-                    machineDto.Name = machine.Name;
-                    machineDto.PricePerHour = machine.PricePerHour;
+                    
                 }
 
             }
-
-            if (machineDto.Bookings.Count > 0)
-            {
-                machineDTOs.Add(machineDto);
-            }
+            machineDto.Id = machine.Id;
+            machineDto.Name = machine.Name;
+            machineDto.PricePerHour = machine.PricePerHour;
+            machineDTOs.Add(machineDto);
+            
         }
 
         return machineDTOs;
