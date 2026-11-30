@@ -13,7 +13,7 @@ public class CreateMachineDTO
     public string Name { get; set; }
 
     [Required(ErrorMessage = "Hourly price is required.")]
-    [Range(1, 100000, ErrorMessage = "Hourly price cannot be a negative number.")]
+    [Range(typeof(decimal), "1", "100000", ErrorMessage = "Hourly price must be between 1-100000.")]
     public decimal PricePerHour { get; set; }
 
     public string? ImgUrl { get; set; }
