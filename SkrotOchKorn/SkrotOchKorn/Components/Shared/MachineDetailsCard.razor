@@ -1,0 +1,15 @@
+﻿@using Domain.DTOs
+
+<div class="machine-card card mb-3">
+    <img src="@MachineDto.ImageUrl" class="card-img-top" alt="Machine image">
+    <div class="card-body">
+        <h5 class="card-title">@MachineDto.Name</h5>
+        <p class="card-text mb-1">Hourly price: @MachineDto.PricePerHour.ToString("0") kr</p>
+        <p class="card-text">Operator: @MachineDto.OperatorName</p>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public MachineCardDTO MachineDto { get; set; }
+}

@@ -1,40 +1,19 @@
 ﻿@page "/machine-details/{Id:int}"
+@using Domain.DTOs
 @using Domain.Entities
 @using Domain.Interfaces
 @using Microsoft.AspNetCore.Authorization
+@using SkrotOchKorn.Components.Shared
 @rendermode InteractiveServer
 @inject IMachineService machineService
 @attribute [Authorize(Roles = "Admin")]
 
-<h1 class="text-center">Machine Details</h1>
+<h1 class="text-center h2 mb-5 mt-3">Machine Details</h1>
 
 @if(Machine != null)
 {
-	<div class="d-flex justify-content-center align-items-center" style="margin: 4rem 0 4rem 0">
-		<div id="card-container" class="card shadow bg-light">
-			<div class="p-4 card-body border-bottom position-relative">
-				<h5 class="card-title m-0 pb-1">@Machine.Name</h5>
-				<p class="m-0 pt-1">Hourly price: @Machine.PricePerHour.ToString("0.##") sek</p>				
-			</div>
-
-			<div class="d-flex justify-content-center align-items-center" style="background-color: #f2f2f2;">
-				<h6 class="card-title m-2">Bookings</h6>
-			</div>
-
-			<ol class="list-group list-group-numbered">
-				@foreach(var booking in Machine.Bookings)
-				{
-					<li class="list-group-item d-flex justify-content-between align-items-start p-3 bg-light">
-						<div class="ms-2 me-auto">
-							<div class="fw-bold">@(booking.Customer?.Name ?? "Deleted customer")</div>
-							@booking.StartTime.ToString("yyyy-MM-dd HH:mm")
-							<br />
-							Hours: @CalculateHours(booking.EndTime, booking.StartTime)
-						</div>
-					</li>
-				}
-			</ol>
-		</div>
+	<div class="d-flex justify-content-center align-items-center">
+		<MachineDetailsCard MachineDto="Machine"></MachineDetailsCard>
 	</div>
 }
 else
@@ -45,20 +24,10 @@ else
 @code {
 	[Parameter]
 	public int Id { get; set; }
-
-	private string originalName { get; set; } = "";
-	private decimal originalPph { get; set; }
-	private bool isEditing = false;
-	public Machine? Machine { get; set; }
+	public MachineCardDTO? Machine { get; set; }
 
 	protected override async Task OnInitializedAsync()
 	{
-		Machine = await machineService.GetByIdWithBookingAndCustomersAsync(Id);
-	}
-
-
-	private double CalculateHours(DateTime endTime, DateTime startTime)
-	{
-		return (endTime - startTime).TotalHours;
+		Machine = await machineService.GetMachineCardById(Id);
 	}
 }

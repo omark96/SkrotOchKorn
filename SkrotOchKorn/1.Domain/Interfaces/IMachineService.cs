@@ -15,4 +15,5 @@ public interface IMachineService
     decimal CalculateTotalPrice(Machine machine, DateTime start, DateTime end);
     Task<Machine?> GetByIdWithBookingAndCustomersAsync(int id);
     Task<bool> UpdateAsync(EditMachineDTO machineDTO);
+    Task<MachineCardDTO?> GetMachineCardById(int id);
 }

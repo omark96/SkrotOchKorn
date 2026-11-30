@@ -16,7 +16,8 @@ public class MachineRepository(ApplicationDbContext context) : IMachineRepositor
 
     public async Task<Machine?> GetByIdAsync(int id)
     {
-        return await context.Machines.FirstOrDefaultAsync(m => m.Id == id);
+        return await context.Machines.Include(m => m.Employee)
+            .FirstOrDefaultAsync(m => m.Id == id);
     }
 
     public async Task<List<Machine>> GetAllWithDetailsAsync()

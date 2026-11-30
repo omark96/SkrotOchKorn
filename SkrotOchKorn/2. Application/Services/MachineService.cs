@@ -18,6 +18,26 @@ public class MachineService(IMachineRepository machineRepository, IEmployeeRepos
         return await machineRepository.GetAllAsync();
     }
 
+    public async Task<MachineCardDTO?> GetMachineCardById(int id)
+    {
+        var machine = await machineRepository.GetByIdAsync(id);
+
+        if(machine == null)
+        {
+            return null;
+        }
+
+        var dto = new MachineCardDTO()
+        {
+            Name = machine.Name,
+            PricePerHour = machine.PricePerHour,
+            OperatorName = machine.Employee?.Name ?? "",
+            ImageUrl = machine.ImageUrl ?? "/images/machines/Default.webp"
+        };
+
+        return dto;
+    }
+
     public async Task<List<Machine>> GetAllWithBookingsAndCustomersAsync()
     {
         return await machineRepository.GetAllWithDetailsAsync();
