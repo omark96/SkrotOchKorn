@@ -2,9 +2,6 @@
 using Domain.Interfaces;
 using Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace Infrastructure.Repositories;
 
@@ -28,9 +25,9 @@ public class CustomerRepository(ApplicationDbContext context) : ICustomerReposit
         {
             return await context.SaveChangesAsync() > 0;
         }
-        catch(DbUpdateException ex)
+        catch (DbUpdateException ex)
         {
-            foreach(var entry in ex.Entries)
+            foreach (var entry in ex.Entries)
             {
                 entry.State = EntityState.Detached;
             }
@@ -48,7 +45,7 @@ public class CustomerRepository(ApplicationDbContext context) : ICustomerReposit
         return await context.Customers.FirstOrDefaultAsync(c => c.UserId == userId);
     }
 
-    public async Task<Customer?> GetCustomerByIdAsync(int id) 
+    public async Task<Customer?> GetCustomerByIdAsync(int id)
         => await context.Customers.FirstOrDefaultAsync(c => c.Id == id);
 
     public async Task<bool> UpdateCustomerAsync(Customer customer)
@@ -67,5 +64,13 @@ public class CustomerRepository(ApplicationDbContext context) : ICustomerReposit
             context.Customers.Remove(customer);
 
         return await SaveChangesAsync();
+    }
+
+    public async Task<Customer?> GetCustomerByIdWithBookingsAsync(int customerId)
+    {
+        return await context.Customers
+            .Include(c => c.Bookings)
+            .Where(c => c.Id == customerId)
+            .FirstOrDefaultAsync();
     }
 }

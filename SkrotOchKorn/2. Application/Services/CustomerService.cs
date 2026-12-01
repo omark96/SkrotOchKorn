@@ -1,13 +1,10 @@
 ﻿using Domain.DTOs;
 using Domain.Entities;
 using Domain.Interfaces;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace Application.Services;
 
-public class CustomerService(ICustomerRepository customerRepository) : ICustomerService
+public class CustomerService(ICustomerRepository customerRepository, IBookingRepository bookingRepository) : ICustomerService
 {
     public async Task<List<Customer>> GetAllAsync()
     {
@@ -52,7 +49,7 @@ public class CustomerService(ICustomerRepository customerRepository) : ICustomer
         return await customerRepository.GetCustomerByIdAsync(id);
     }
 
-    public async Task <bool> UpdatePhoneNumberAsync(string userId, string phoneNumber)
+    public async Task<bool> UpdatePhoneNumberAsync(string userId, string phoneNumber)
     {
         var customer = await GetCustomerByApplicationUserIdAsync(userId);
         if (customer is null)
@@ -80,9 +77,18 @@ public class CustomerService(ICustomerRepository customerRepository) : ICustomer
 
     public async Task<bool> DeleteCustomerAsync(int customerId)
     {
-        var customer = await customerRepository.GetCustomerByIdAsync(customerId);
+        Customer? customer = await customerRepository.GetCustomerByIdWithBookingsAsync(customerId);
         if (customer is null)
             return false;
+
+        var bookings = customer.Bookings
+            .Where(b => b.EndTime > DateTime.Now)
+            .ToList();
+
+        foreach (var booking in bookings)
+        {
+            await bookingRepository.DeleteAsync(booking);
+        }
 
         return await customerRepository.DeleteAsync(customer);
     }

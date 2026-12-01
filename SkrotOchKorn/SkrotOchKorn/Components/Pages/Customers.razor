@@ -102,6 +102,11 @@ else
 
     protected override async Task OnInitializedAsync()
     {
+        await FetchCustomers();
+    }
+
+    private async Task FetchCustomers()
+    {
         customers = await CustomerService.GetAllAsync();
         customers.Sort((a, b) => a.Name.CompareTo(b.Name));
     }
@@ -124,6 +129,6 @@ else
             return;
         }
 
-        customers = await CustomerService.GetAllAsync();
+        await FetchCustomers();
     }
 }

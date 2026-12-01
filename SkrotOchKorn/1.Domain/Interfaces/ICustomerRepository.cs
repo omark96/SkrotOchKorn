@@ -15,4 +15,5 @@ public interface ICustomerRepository
     Task<Customer?> GetCustomerByIdAsync(int id);
     Task<bool> UpdateCustomerAsync(Customer customer);
     Task<bool> DeleteAsync(Customer customer);
+    Task<Customer?> GetCustomerByIdWithBookingsAsync(int customerId);
 }
