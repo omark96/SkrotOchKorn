@@ -5,7 +5,7 @@ using Domain.Interfaces;
 
 namespace Application.Services;
 
-public class MachineService(IMachineRepository machineRepository, IEmployeeRepository employeeRepository) : IMachineService
+public class MachineService(IMachineRepository machineRepository) : IMachineService
 {
     public decimal CalculateTotalPrice(Machine machine, DateTime start, DateTime end)
     {

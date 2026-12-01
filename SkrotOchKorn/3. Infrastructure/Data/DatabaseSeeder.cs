@@ -283,7 +283,7 @@ public class DatabaseSeeder
                 BankAccount = "80080080",
                 TaxRate = 0.32m
             },
-            Title = titles.Find(t => t.Name == "Machine Operator")
+            Title = titles.Find(t => t.Name == "Machine Operator")!
         };
 
         List<Employee> employees = [ceo, .. administrators, .. machineOperators, testEmployee];

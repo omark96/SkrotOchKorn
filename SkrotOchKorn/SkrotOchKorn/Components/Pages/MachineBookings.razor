@@ -24,69 +24,63 @@
 	<input class="form-control mt-2 mx-auto" placeholder="Search by name" style="max-width: 420px" @bind="searchTerm" @bind:event="oninput" />
 </div>
 
-@if(Machines != null)
+@if (!GetFilteredMachineDtos().Any())
 {
-	if (!GetFilteredMachineDtos().Any())
+	<p class="text-center">No machine exists with that name.</p>
+}
+else
+{
+	@foreach (var machine in GetFilteredMachineDtos())
 	{
-		<p class="text-center">No machine exists with that name.</p>
-	}
-	else
-	{
-		@foreach (var machine in GetFilteredMachineDtos())
-		{
-			<div class="table-container shadow border p-2 mb-4">
-				<div class="mb-4 fs-4">
-					<a href="machine-details/@machine.Id">@machine.Name</a>
-				</div>
-				<table class="table table-bordered table-striped table-hover" style="table-layout: fixed; width: 100%">
-					<thead>
-						<tr>
-							<th>Customer</th>
-							<th>Start time</th>
-							<th>End time</th>
-							<th>Hours</th>
-							<th>Earned</th>
-							<th></th>
-						</tr>
-					</thead>
-					<tbody>
-
-						@foreach (var booking in machine.Bookings)
-						{
-							<tr>
-								<td>@(booking.Customer?.Name ?? "Deleted user")</td>
-								<td>@booking.StartTime.ToString("yyyy-MM-dd HH:mm")</td>
-								<td>@booking.EndTime.ToString("yyyy-MM-dd HH:mm")</td>
-								<td>@((booking.EndTime - @booking.StartTime).TotalHours)</td>
-								<td>@((booking.BookedPricePerHour * (decimal)(booking.EndTime - booking.StartTime).TotalHours).ToString("F0")) sek</td>
-								<td>
-									<a href="invoices/@booking.InvoiceId" target="_blank" class="btn btn-sm btn-outline-secondary">Invoice</a>
-								</td>
-
-							</tr>
-						}
-						<tr>
-							<th>Total</th>
-							<td>-</td>
-							<td>-</td>
-							<th>@(CalculateTotalHours(machine.Bookings))</th>
-							<th>@(CalculateTotalSek(machine.Bookings).ToString("F0")) sek</th>
-						</tr>
-					</tbody>
-
-				</table>
+		<div class="table-container shadow border p-2 mb-4">
+			<div class="mb-4 fs-4">
+				<a href="machine-details/@machine.Id">@machine.Name</a>
 			</div>
-		}
+			<table class="table table-bordered table-striped table-hover" style="table-layout: fixed; width: 100%">
+				<thead>
+					<tr>
+						<th>Customer</th>
+						<th>Start time</th>
+						<th>End time</th>
+						<th>Hours</th>
+						<th>Earned</th>
+						<th></th>
+					</tr>
+				</thead>
+				<tbody>
 
+					@foreach (var booking in machine.Bookings)
+					{
+						<tr>
+							<td>@(booking.Customer?.Name ?? "Deleted user")</td>
+							<td>@booking.StartTime.ToString("yyyy-MM-dd HH:mm")</td>
+							<td>@booking.EndTime.ToString("yyyy-MM-dd HH:mm")</td>
+							<td>@((booking.EndTime - @booking.StartTime).TotalHours)</td>
+							<td>@((booking.BookedPricePerHour * (decimal)(booking.EndTime - booking.StartTime).TotalHours).ToString("F0")) sek</td>
+							<td>
+								<a href="invoices/@booking.InvoiceId" target="_blank" class="btn btn-sm btn-outline-secondary">Invoice</a>
+							</td>
+
+						</tr>
+					}
+					<tr>
+						<th>Total</th>
+						<td>-</td>
+						<td>-</td>
+						<th>@(CalculateTotalHours(machine.Bookings))</th>
+						<th>@(CalculateTotalSek(machine.Bookings).ToString("F0")) sek</th>
+					</tr>
+				</tbody>
+
+			</table>
+		</div>
 	}
-
-	
 }
 
 @code {
 	private DateTime startDate { get; set; } = DateTime.UtcNow;
 	private DateTime endDate { get; set; } = DateTime.UtcNow.AddDays(30);
-	public List<MachineHoursMachineDTO> Machines { get; set; }
+	public List<MachineHoursMachineDTO> Machines { get; set; } = [];
 	public string searchTerm = "";
 
 	protected override async Task OnInitializedAsync()
@@ -101,9 +95,6 @@
 
 	private List<MachineHoursMachineDTO> GetFilteredMachineDtos()
 	{
-		if (Machines is null)
-			return [];
-
 		if (string.IsNullOrWhiteSpace(searchTerm))
 			return Machines;
 

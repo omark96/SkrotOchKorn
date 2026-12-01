@@ -35,7 +35,11 @@ public class BookingService(IBookingRepository bookingRepository, IMachineReposi
 
         await bookingRepository.CreateBookingAsync(booking);
 
-        booking.Invoice ??= await invoiceService.CreateInvoiceAsync(booking.Id);
+        var invoice = await invoiceService.CreateInvoiceAsync(booking.Id);
+        if (invoice is not null)
+        {
+            booking.Invoice = invoice;
+        }
 
         return booking;
     }
