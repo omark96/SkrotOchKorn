@@ -38,8 +38,19 @@ public class DatabaseSeeder
 
     public async Task Seed()
     {
-
-        context.Database.Migrate();
+        int maxAttempts = 20;
+        for (int i = 0; ; i++)
+        {
+            try
+            {
+                context.Database.Migrate();
+                break;
+            }
+            catch when (i < maxAttempts)
+            {
+                await Task.Delay(5000);
+            }
+        }
 
         await GenerateRolesAsync();
 
