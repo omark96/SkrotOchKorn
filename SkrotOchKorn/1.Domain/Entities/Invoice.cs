@@ -18,6 +18,6 @@ namespace Domain.Entities
         public string CustomerNumber { get; set; } = "";
 
         public int BookingId { get; set; }
-        public Booking Booking { get; set; }
+        public Booking Booking { get; set; } = default!;
     }
 }

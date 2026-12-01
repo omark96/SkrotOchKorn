@@ -13,7 +13,7 @@ namespace Application.DTOs
         public int TitleId { get; set; }
         public int EmploymentTypeId { get; set; }
         public decimal Salary { get; set; }
-        public string BankAccount { get; set; }
+        public string BankAccount { get; set; } = "";
         public decimal TaxRate { get; set; }
     }
 }

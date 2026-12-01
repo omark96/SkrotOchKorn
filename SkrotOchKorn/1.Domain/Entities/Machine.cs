@@ -14,6 +14,6 @@ namespace Domain.Entities
         public int? EmployeeId { get; set; }
         public Employee? Employee { get; set; } = null!;
 
-        public List<Booking> Bookings { get; set; } = new List<Booking>();
+        public List<Booking> Bookings { get; set; } = [];
     }
 }

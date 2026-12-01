@@ -6,6 +6,6 @@ public class MachineHoursBookingDTO
     public DateTime StartTime { get; set; } = DateTime.UtcNow;
     public DateTime EndTime { get; set; }
     public decimal BookedPricePerHour { get; set; }
-    public MachineHoursCustomerDTO Customer { get; set; }
+    public MachineHoursCustomerDTO Customer { get; set; } = default!;
     public int InvoiceId { get; set; }
 }

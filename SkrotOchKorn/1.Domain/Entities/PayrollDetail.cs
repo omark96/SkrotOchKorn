@@ -8,6 +8,6 @@ public class PayrollDetail
     public decimal TaxRate { get; set; }
 
     public int EmployeeId { get; set; }
-    public Employee Employee { get; set; }
+    public Employee Employee { get; set; } = default!;
 
 }
