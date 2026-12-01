@@ -9,10 +9,9 @@
 @attribute [Authorize(Roles = "Admin")]
 
 <h1 class="text-center h2 mb-5 mt-3">Machine Details</h1>
-
 @if(Machine != null)
 {
-	<div class="d-flex justify-content-center align-items-center">
+	<div class="d-flex flex-column justify-content-center align-items-center">
 		<MachineDetailsCard MachineDto="Machine"></MachineDetailsCard>
 	</div>
 	@if(MachineBookings is not null)

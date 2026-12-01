@@ -1,11 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Domain.DTOs;
+﻿namespace Domain.DTOs;
 
 public class MachineCardDTO
 {
+    public int Id { get; set; }
     public string Name { get; set; } = "";
     public decimal PricePerHour { get; set; }
     public string OperatorName { get; set; } = "";

@@ -6,6 +6,7 @@
         <h5 class="card-title">@MachineDto.Name</h5>
         <p class="card-text mb-1">Hourly price: @MachineDto.PricePerHour.ToString("0") kr</p>
         <p class="card-text">Operator: @MachineDto.OperatorName</p>
+        <a class="btn btn-secondary w-100" href="@($"/machines/{@MachineDto.Id}/edit")">Edit</a>
     </div>
 </div>
 

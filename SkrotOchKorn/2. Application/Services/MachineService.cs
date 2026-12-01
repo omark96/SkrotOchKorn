@@ -29,6 +29,7 @@ public class MachineService(IMachineRepository machineRepository, IEmployeeRepos
 
         var dto = new MachineCardDTO()
         {
+            Id = machine.Id,
             Name = machine.Name,
             PricePerHour = machine.PricePerHour,
             OperatorName = machine.Employee?.Name ?? "",
