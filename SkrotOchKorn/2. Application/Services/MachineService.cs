@@ -1,7 +1,7 @@
-﻿using Domain.DTOs;
+﻿using Application.DTOs;
+using Application.Interfaces;
 using Domain.Entities;
 using Domain.Interfaces;
-using Domain.ViewModels;
 
 namespace Application.Services;
 
@@ -89,20 +89,20 @@ public class MachineService(IMachineRepository machineRepository, IEmployeeRepos
         return machineDTOs;
     }
 
-    public async Task<List<BookingGridMachineVM>> GetDailyBookingsAsync(DateOnly selectedDate)
+    public async Task<List<BookingGridMachineDTO>> GetDailyBookingsAsync(DateOnly selectedDate)
     {
         int openTime = 8;
         int closeTime = 17;
         var machines = await machineRepository
             .GetDailyBookingsAsync(selectedDate);
 
-        List<BookingGridMachineVM> machineDTOs = [];
+        List<BookingGridMachineDTO> machineDTOs = [];
 
         foreach (var machine in machines)
         {
-            List<BookingGridSlotVM> slots = [];
+            List<BookingGridSlotDTO> slots = [];
 
-            var machineDto = new BookingGridMachineVM
+            var machineDto = new BookingGridMachineDTO
             {
                 Id = machine.Id,
                 Name = machine.Name,
@@ -116,7 +116,7 @@ public class MachineService(IMachineRepository machineRepository, IEmployeeRepos
                     .FirstOrDefault();
 
 
-                var slot = new BookingGridSlotVM
+                var slot = new BookingGridSlotDTO
                 {
                     StartTime = date,
                     EndTime = date.AddHours(1),

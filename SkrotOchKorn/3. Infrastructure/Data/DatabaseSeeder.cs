@@ -1,7 +1,7 @@
-﻿using Bogus;
+﻿using Application.Interfaces;
+using Bogus;
 using Bogus.Extensions.Sweden;
 using Domain.Entities;
-using Domain.Interfaces;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;

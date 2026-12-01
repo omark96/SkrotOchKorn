@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace Domain.DTOs;
+namespace Application.DTOs;
 
 public class CreateBookingDTO
 {

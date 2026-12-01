@@ -1,9 +1,9 @@
-﻿namespace Domain.ViewModels;
+﻿namespace Application.DTOs;
 
-public class BookingGridSlotVM
+public class BookingGridSlotDTO
 {
     public DateTime StartTime { get; set; }
     public DateTime EndTime { get; set; }
     public bool Booked { get; set; }
-    public BookingGridMachineVM Machine { get; set; }
+    public BookingGridMachineDTO Machine { get; set; }
 }

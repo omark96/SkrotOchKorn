@@ -1,4 +1,5 @@
-﻿using Domain.DTOs;
+﻿using Application.DTOs;
+using Application.Interfaces;
 using Domain.Entities;
 using Domain.Interfaces;
 
@@ -57,7 +58,7 @@ public class EmployeeService(IEmployeeRepository employeeRepository) : IEmployee
 
     public async Task<bool> CreateEmployeeAsync(CreateEmployeeDto dto)
     {
-        if(await employeeRepository.SsnExistsAsync(dto.SSN))
+        if (await employeeRepository.SsnExistsAsync(dto.SSN))
         {
             return false;
         }
@@ -91,7 +92,7 @@ public class EmployeeService(IEmployeeRepository employeeRepository) : IEmployee
     public async Task<bool> UpdateEmployeeAsync(UpdateEmployeeDto dto)
     {
         var employee = await employeeRepository.GetEmployeeByIdAsync(dto.Id);
-        if(employee == null)
+        if (employee == null)
         {
             return false;
         }

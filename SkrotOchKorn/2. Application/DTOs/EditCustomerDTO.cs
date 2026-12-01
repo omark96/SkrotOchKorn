@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Text;
 
-namespace Domain.DTOs
+namespace Application.DTOs
 {
     public class EditCustomerDTO
     {

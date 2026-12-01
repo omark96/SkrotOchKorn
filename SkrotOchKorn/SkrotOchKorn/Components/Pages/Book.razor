@@ -1,7 +1,7 @@
 ﻿@rendermode InteractiveServer
 @page "/book"
-@using Domain.Interfaces
-@using Domain.ViewModels
+@using Application.Interfaces
+@using Application.DTOs
 @using Microsoft.AspNetCore.Authorization
 @inject IMachineService machineService
 @inject NavigationManager Navigation
@@ -46,14 +46,14 @@
 </div>
 
 @code {
-    private List<BookingGridMachineVM> machines = [];
+    private List<BookingGridMachineDTO> machines = [];
     private DateOnly selectedDate;
     private bool dateInThePast;
     private int openHour = 8;
     private int closeHour = 16;
-    private BookingGridSlotVM? selectedStartSlot;
-    private BookingGridSlotVM? selectedEndSlot;
-    private HashSet<BookingGridSlotVM> slotsToHighlight = [];
+    private BookingGridSlotDTO? selectedStartSlot;
+    private BookingGridSlotDTO? selectedEndSlot;
+    private HashSet<BookingGridSlotDTO> slotsToHighlight = [];
 
     private bool datesSelected => selectedStartSlot != null;
 
@@ -75,7 +75,7 @@
         machines = await machineService.GetDailyBookingsAsync(selectedDate);
     }
 
-    private void SelectSlot(BookingGridSlotVM slot)
+    private void SelectSlot(BookingGridSlotDTO slot)
     {
         if (slot.Booked)
         {
@@ -117,7 +117,7 @@
         slotsToHighlight = [];
     }
 
-    private string GetSlotClass(BookingGridSlotVM slot)
+    private string GetSlotClass(BookingGridSlotDTO slot)
     {
         if(slot.Booked || 
             dateInThePast || 
