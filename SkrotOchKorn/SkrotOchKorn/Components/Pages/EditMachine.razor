@@ -12,6 +12,8 @@
 @inject IWebHostEnvironment env
 @inject NavigationManager Navigation
 
+<PageTitle>Edit Machine</PageTitle>
+
 <h1 class="text-center m-3 h3">Edit machine</h1>
 <EditForm Model="@MachineDTO" OnValidSubmit="() => Update()">
 	<DataAnnotationsValidator />

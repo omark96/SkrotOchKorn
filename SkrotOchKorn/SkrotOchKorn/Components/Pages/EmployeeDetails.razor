@@ -4,8 +4,9 @@
 @using Domain.Interfaces
 @using Microsoft.AspNetCore.Authorization
 
-
 @inject IEmployeeService EmployeeService
+
+<PageTitle>Employee Details - @(employee?.Name ?? "")</PageTitle>
 
 <h1 class="text-center m-3 h3">Employee details</h1>
 

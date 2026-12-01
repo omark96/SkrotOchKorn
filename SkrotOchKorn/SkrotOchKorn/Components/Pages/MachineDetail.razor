@@ -8,6 +8,8 @@
 @inject IMachineService machineService
 @attribute [Authorize(Roles = "Admin")]
 
+<PageTitle>Machine Details - @(Machine?.Name ?? "")</PageTitle>
+
 <h1 class="text-center m-3 h3">Machine Details</h1>
 @if(Machine != null)
 {
