@@ -65,6 +65,8 @@
     {
         selectedDate = selectedDate.AddDays(days);
         dateInThePast = selectedDate < DateOnly.FromDateTime(DateTime.Now);
+        selectedStartSlot = null;
+        selectedEndSlot = null;
         await FetchMachines();
     }
 
@@ -75,7 +77,7 @@
 
     private void SelectSlot(BookingGridSlotDTO slot)
     {
-        if (slot.Booked)
+        if (slot.Booked || slot.StartTime < DateTime.Now)
         {
             return;
         }
