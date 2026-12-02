@@ -37,7 +37,7 @@ else
                             <i class="bi bi-calendar-week"></i>
                             <p class="text-muted">Date</p>
                         </div>
-                        <p class="fs-4 fw-semibold mb-0">@BookingDTO.Start.ToShortDateString()</p>
+                        <p class="fs-4 fw-semibold mb-0">@BookingDTO.Start.ToString("yyyy-MM-dd")</p>
                     </div>
                 </div>
                 <div class="col">
@@ -46,7 +46,7 @@ else
                             <i class="bi bi-clock"></i>
                             <p class="text-muted">Time</p>
                         </div>
-                        <p class="fs-4 fw-semibold mb-0">@BookingDTO.Start.ToShortTimeString() - @BookingDTO.End.ToShortTimeString()</p>
+                        <p class="fs-4 fw-semibold mb-0">@BookingDTO.Start.ToString("HH:mm") - @BookingDTO.End.ToString("HH:mm")</p>
                     </div>
                 </div>
             </div>
